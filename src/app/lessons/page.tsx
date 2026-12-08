@@ -53,7 +53,7 @@ export default async function LessonsPage() {
 
       <section className="border-b border-sand-200 bg-white">
         <div className="container-page py-10 sm:py-14">
-          <p className="eyebrow-club">JTBC GOLF Video Archive · 200만+ Views</p>
+          <p className="eyebrow-club">JTBC GOLF Video Archive</p>
           <div className="mt-2 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
               <h1 className="text-3xl font-black tracking-[-0.025em] text-fairway-950 sm:text-4xl">
@@ -88,29 +88,29 @@ export default async function LessonsPage() {
             )}
           </div>
 
-          <div className="mt-8 grid max-w-2xl grid-cols-3 gap-3">
-            <div className="rounded-2xl border border-sand-200 bg-cream/70 p-4">
-              <p className="font-serif text-2xl font-bold text-fairway-950 sm:text-3xl">
+          <div className="mt-8 grid max-w-2xl grid-cols-3 gap-2.5 sm:gap-3">
+            <div className="rounded-2xl border border-sand-200 bg-cream/70 p-3 sm:p-4">
+              <p className="whitespace-nowrap text-lg font-black tracking-tight text-fairway-950 sm:text-2xl">
                 200만+
               </p>
-              <p className="mt-1 text-xs font-semibold text-fairway-600">
-                JTBC 공식 레슨 누적 조회
+              <p className="mt-1 text-[11px] font-semibold leading-snug text-fairway-600 sm:text-xs">
+                JTBC 레슨 누적 조회
               </p>
             </div>
-            <div className="rounded-2xl border border-sand-200 bg-cream/70 p-4">
-              <p className="font-serif text-2xl font-bold text-fairway-950 sm:text-3xl">
+            <div className="rounded-2xl border border-sand-200 bg-cream/70 p-3 sm:p-4">
+              <p className="whitespace-nowrap text-lg font-black tracking-tight text-fairway-950 sm:text-2xl">
                 10편
               </p>
-              <p className="mt-1 text-xs font-semibold text-fairway-600">
-                고민별 엄선 무료 처방전
+              <p className="mt-1 text-[11px] font-semibold leading-snug text-fairway-600 sm:text-xs">
+                고민별 무료 처방전
               </p>
             </div>
-            <div className="rounded-2xl border border-sand-200 bg-cream/70 p-4">
-              <p className="font-serif text-2xl font-bold text-fairway-950 sm:text-3xl">
+            <div className="rounded-2xl border border-sand-200 bg-cream/70 p-3 sm:p-4">
+              <p className="whitespace-nowrap text-lg font-black tracking-tight text-fairway-950 sm:text-2xl">
                 1:1
               </p>
-              <p className="mt-1 text-xs font-semibold text-fairway-600">
-                카톡 · 인스타 DM 바로 연결
+              <p className="mt-1 text-[11px] font-semibold leading-snug text-fairway-600 sm:text-xs">
+                카톡 · DM 바로 연결
               </p>
             </div>
           </div>

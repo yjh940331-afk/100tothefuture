@@ -16,7 +16,7 @@ export function ProVideoTabs() {
     <div className="rounded-2xl border border-sand-200 bg-white p-4 shadow-card sm:p-5">
       <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="eyebrow-club">JTBC GOLF · 200만+ 누적 조회</p>
+          <p className="eyebrow-club">JTBC GOLF · Official Lessons</p>
           <h3 className="mt-0.5 text-base font-black text-fairway-950 sm:text-lg">
             고민별 대표 레슨 영상 미리보기
           </h3>

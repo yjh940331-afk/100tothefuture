@@ -262,7 +262,7 @@ export default async function HomePage() {
             <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div className="max-w-2xl">
                 <p className="eyebrow-club">
-                  Signature Pro · JTBC GOLF 200만+ 누적 조회
+                  Signature Pro · JTBC GOLF
                 </p>
                 <h2 className="mt-2 text-2xl font-black tracking-[-0.025em] text-fairway-950 sm:text-4xl">
                   내 고민을 눌러 이현 프로의
