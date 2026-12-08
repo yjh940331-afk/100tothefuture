@@ -40,9 +40,6 @@ export const metadata: Metadata = {
   verification: naverVerification
     ? { other: { "naver-site-verification": naverVerification } }
     : undefined,
-  icons: {
-    icon: "/icon.svg",
-  },
   alternates: {
     types: {
       "application/rss+xml": absoluteUrl("/rss.xml"),
