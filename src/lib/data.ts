@@ -73,6 +73,31 @@ export interface InstructorFilters {
   sort?: "recommended" | "rating" | "reviews" | "price" | "new";
 }
 
+const LEGACY_MISSING_IMAGES = new Set([
+  "/pros/lee-hyun-hero.jpg",
+  "/pros/lee-hyun-field.jpg",
+  "/pros/lee-hyun-bunker.jpg",
+  "/pros/lee-hyun-profile.jpg",
+  "/pros/lee-hyun-swing.jpg",
+  "/pros/lee-hyun-youtube-distance.jpg",
+  "/pros/lee-hyun-youtube-space.jpg",
+]);
+
+const LEE_HYUN_FALLBACK_GALLERY = [
+  "/ads/golf-wear-brand-premium.jpg",
+  "/ads/golf-field-package-premium.jpg",
+  "/ads/golf-gear-fitting-premium.jpg",
+];
+
+function sanitizeGallery(slug: string, gallery?: string[] | null): string[] {
+  const valid = (gallery ?? []).filter(
+    (img) => Boolean(img) && !LEGACY_MISSING_IMAGES.has(img),
+  );
+  if (valid.length > 0) return valid;
+  if (slug === "lee-hyun") return LEE_HYUN_FALLBACK_GALLERY;
+  return [];
+}
+
 // ---------- 매핑 ----------
 function mapInstructor(row: any, extra: Partial<Instructor> = {}): Instructor {
   return {
@@ -81,7 +106,7 @@ function mapInstructor(row: any, extra: Partial<Instructor> = {}): Instructor {
     slug: row.slug,
     display_name: row.display_name,
     profile_image: row.profile_image ?? "",
-    gallery: row.gallery ?? [],
+    gallery: sanitizeGallery(row.slug, row.gallery),
     intro_video_url: row.intro_video_url ?? null,
     bio: row.bio ?? "",
     about: row.about ?? "",
@@ -147,16 +172,26 @@ function sortablePrice(instructor: Instructor): number {
     : Number.MAX_SAFE_INTEGER;
 }
 
+function matchesRegion(instructorRegion: string, filterRegion: string): boolean {
+  if (instructorRegion === filterRegion) return true;
+  if (instructorRegion.includes("협의") || instructorRegion.includes("상담")) {
+    return true;
+  }
+  return instructorRegion.includes(filterRegion);
+}
+
 function applyFilters(list: Instructor[], f: InstructorFilters): Instructor[] {
   let out = list.filter((i) => i.is_active && hasPublicInstructorImage(i));
-  if (f.region) out = out.filter((i) => i.region === f.region);
+  if (f.region) out = out.filter((i) => matchesRegion(i.region, f.region!));
   if (f.specialty)
     out = out.filter((i) => i.specialties.includes(f.specialty!));
   if (f.place) out = out.filter((i) => i.lesson_places.includes(f.place!));
   if (f.gender) out = out.filter((i) => i.gender === f.gender);
   if (f.priceMax) out = out.filter((i) => i.price_from <= f.priceMax!);
   if (f.timeSlot)
-    out = out.filter((i) => matchesTimeSlot(i.availability, f.timeSlot));
+    out = out.filter(
+      (i) => i.availability.length === 0 || matchesTimeSlot(i.availability, f.timeSlot),
+    );
 
   switch (f.sort) {
     case "rating":
@@ -190,29 +225,43 @@ export async function listInstructors(
   const sb = getSupabase();
   if (!sb) return applyFilters(SEED_INSTRUCTORS, f);
 
-  const [{ data: rows }, { data: stats }, { data: rules }] = await Promise.all([
-    sb.from("instructors").select("*").eq("is_active", true),
-    sb.from("instructor_rating_stats").select("*"),
-    sb.from("availability_rules").select("*").eq("is_active", true),
-  ]);
+  try {
+    const [
+      { data: rows, error: rowsError },
+      { data: stats },
+      { data: rules },
+    ] = await Promise.all([
+      sb.from("instructors").select("*").eq("is_active", true),
+      sb.from("instructor_rating_stats").select("*"),
+      sb.from("availability_rules").select("*").eq("is_active", true),
+    ]);
 
-  const statMap = new Map((stats ?? []).map((s: any) => [s.instructor_id, s]));
-  const ruleMap = new Map<string, AvailabilityRule[]>();
-  (rules ?? []).forEach((r: any) => {
-    const arr = ruleMap.get(r.instructor_id) ?? [];
-    arr.push(r);
-    ruleMap.set(r.instructor_id, arr);
-  });
+    if (rowsError || !rows) {
+      return applyFilters(SEED_INSTRUCTORS, f);
+    }
 
-  const list = (rows ?? []).map((row: any) => {
-    const s = statMap.get(row.id);
-    return mapInstructor(row, {
-      rating_avg: Number(s?.rating_avg ?? 0),
-      review_count: Number(s?.review_count ?? 0),
-      availability: ruleMap.get(row.id) ?? [],
+    const statMap = new Map(
+      (stats ?? []).map((s: any) => [s.instructor_id, s]),
+    );
+    const ruleMap = new Map<string, AvailabilityRule[]>();
+    (rules ?? []).forEach((r: any) => {
+      const arr = ruleMap.get(r.instructor_id) ?? [];
+      arr.push(r);
+      ruleMap.set(r.instructor_id, arr);
     });
-  });
-  return applyFilters(list, f);
+
+    const list = rows.map((row: any) => {
+      const s = statMap.get(row.id);
+      return mapInstructor(row, {
+        rating_avg: Number(s?.rating_avg ?? 0),
+        review_count: Number(s?.review_count ?? 0),
+        availability: ruleMap.get(row.id) ?? [],
+      });
+    });
+    return applyFilters(list, f);
+  } catch {
+    return applyFilters(SEED_INSTRUCTORS, f);
+  }
 }
 
 export async function getFeaturedInstructors(limit = 3): Promise<Instructor[]> {
@@ -268,50 +317,55 @@ export async function getInstructorBySlug(
   const sb = getSupabase();
   if (!sb) return seedBySlug(slug) ?? null;
 
-  const { data: row } = await sb
-    .from("instructors")
-    .select("*")
-    .eq("slug", slug)
-    .eq("is_active", true)
-    .maybeSingle();
-  if (!row) return null;
-
-  const [
-    { data: certs },
-    { data: packages },
-    { data: availability },
-    { data: stat },
-  ] = await Promise.all([
-    sb
-      .from("instructor_certifications")
+  try {
+    const { data: row, error: rowError } = await sb
+      .from("instructors")
       .select("*")
-      .eq("instructor_id", row.id),
-    sb
-      .from("lesson_packages")
-      .select("*")
-      .eq("instructor_id", row.id)
+      .eq("slug", slug)
       .eq("is_active", true)
-      .order("sort_order"),
-    sb
-      .from("availability_rules")
-      .select("*")
-      .eq("instructor_id", row.id)
-      .eq("is_active", true),
-    sb
-      .from("instructor_rating_stats")
-      .select("*")
-      .eq("instructor_id", row.id)
-      .maybeSingle(),
-  ]);
+      .maybeSingle();
+    if (rowError) return seedBySlug(slug) ?? null;
+    if (!row) return null;
 
-  const instructor = mapInstructor(row, {
-    certifications: certs ?? [],
-    packages: packages ?? [],
-    availability: (availability ?? []) as AvailabilityRule[],
-    rating_avg: Number(stat?.rating_avg ?? 0),
-    review_count: Number(stat?.review_count ?? 0),
-  });
-  return hasPublicInstructorImage(instructor) ? instructor : null;
+    const [
+      { data: certs },
+      { data: packages },
+      { data: availability },
+      { data: stat },
+    ] = await Promise.all([
+      sb
+        .from("instructor_certifications")
+        .select("*")
+        .eq("instructor_id", row.id),
+      sb
+        .from("lesson_packages")
+        .select("*")
+        .eq("instructor_id", row.id)
+        .eq("is_active", true)
+        .order("sort_order"),
+      sb
+        .from("availability_rules")
+        .select("*")
+        .eq("instructor_id", row.id)
+        .eq("is_active", true),
+      sb
+        .from("instructor_rating_stats")
+        .select("*")
+        .eq("instructor_id", row.id)
+        .maybeSingle(),
+    ]);
+
+    const instructor = mapInstructor(row, {
+      certifications: certs ?? [],
+      packages: packages ?? [],
+      availability: (availability ?? []) as AvailabilityRule[],
+      rating_avg: Number(stat?.rating_avg ?? 0),
+      review_count: Number(stat?.review_count ?? 0),
+    });
+    return hasPublicInstructorImage(instructor) ? instructor : null;
+  } catch {
+    return seedBySlug(slug) ?? null;
+  }
 }
 
 export async function getAllSlugs(): Promise<string[]> {
@@ -323,13 +377,18 @@ export async function getReviews(
 ): Promise<ReviewSummary[]> {
   const sb = getSupabase();
   if (!sb) return seedReviewsFor(instructorId);
-  const { data } = await sb
-    .from("reviews")
-    .select("*")
-    .eq("instructor_id", instructorId)
-    .eq("status", "visible")
-    .order("created_at", { ascending: false });
-  return (data ?? []) as ReviewSummary[];
+  try {
+    const { data, error } = await sb
+      .from("reviews")
+      .select("*")
+      .eq("instructor_id", instructorId)
+      .eq("status", "visible")
+      .order("created_at", { ascending: false });
+    if (error || !data) return seedReviewsFor(instructorId);
+    return data as ReviewSummary[];
+  } catch {
+    return seedReviewsFor(instructorId);
+  }
 }
 
 export interface CreateLessonRequestInput {
@@ -670,6 +729,7 @@ export async function createBooking(
   if (input.preferred_date && input.preferred_time) {
     const [
       { data: rules },
+      { count: totalRuleCount },
       { data: exceptions },
       { data: conflictingBookings },
     ] = await Promise.all([
@@ -678,6 +738,11 @@ export async function createBooking(
         .select("*")
         .eq("instructor_id", input.instructor_id)
         .eq("day_of_week", dayOfWeekInKorea(input.preferred_date))
+        .eq("is_active", true),
+      sb
+        .from("availability_rules")
+        .select("id", { count: "exact", head: true })
+        .eq("instructor_id", input.instructor_id)
         .eq("is_active", true),
       sb
         .from("availability_exceptions")
@@ -717,7 +782,8 @@ export async function createBooking(
     const ruleOpen = (rules ?? []).some((rule: any) =>
       timeWithin(rule.start_time, rule.end_time, input.preferred_time!),
     );
-    if (!exceptionOpen && !ruleOpen) {
+    // 주간 가능 시간 규칙이 설정된 프로에게만 슬롯 제한 적용 (협의형 프로는 자유 요청 허용)
+    if ((totalRuleCount ?? 0) > 0 && !exceptionOpen && !ruleOpen) {
       return {
         ok: false,
         error: "프로의 가능 시간 안에서 희망 시간을 선택해주세요.",

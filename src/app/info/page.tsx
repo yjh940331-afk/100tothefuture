@@ -1,41 +1,43 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { GOLF_INFO_CATEGORIES, getSponsorBanners } from "@/lib/golf-info";
+import { GOLF_INFO_CATEGORIES } from "@/lib/golf-info";
 import { pageSeo } from "@/lib/seo";
-import { SponsorAdCard } from "@/components/SponsorAdCard";
 
 export const metadata: Metadata = pageSeo({
-  title: "골프 정보 허브",
+  title: "골프 가이드",
   description:
-    "골프웨어, 장비, 프로 이야기, 골프위키까지 레슨 전후에 필요한 정보를 한곳에서 확인하세요.",
+    "100타 탈출을 준비하는 골퍼를 위한 골프웨어, 장비 선택, 실전 스코어 관리, 기본 용어·매너 가이드.",
   path: "/info",
-  keywords: ["골프 정보", "골프웨어", "골프장비", "골프 초보 정보", "골프위키"],
+  keywords: ["골프 가이드", "골프웨어", "골프장비", "100타 탈출 팁", "골프위키"],
 });
 
 export default function GolfInfoPage() {
-  const featured = GOLF_INFO_CATEGORIES[0];
-  const sponsorBanners = getSponsorBanners("info");
+  const featured = GOLF_INFO_CATEGORIES[2]; // 100타 탈출 노트
 
   return (
     <main>
       <section className="border-b border-fairway-100 bg-white">
-        <div className="container-page grid gap-6 py-8 md:grid-cols-[1.05fr_0.95fr] md:items-center md:py-12">
+        <div className="container-page grid gap-8 py-10 md:grid-cols-[1.08fr_0.92fr] md:items-center md:py-14">
           <div>
-            <p className="text-[13px] font-bold text-gold-700">Golf Info</p>
-            <h1 className="mt-2 text-2xl font-black leading-tight text-fairway-950 sm:text-3xl">
-              레슨 전후에 필요한 골프 정보를 함께 모읍니다
-            </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-fairway-600 sm:text-base">
-              김캐디처럼 예약만이 아니라 장비, 웨어, 골프 이야기, 기본 용어까지
-              연결해 초보 골퍼가 계속 돌아올 수 있는 정보 허브로 확장합니다.
+            <p className="text-xs font-extrabold uppercase tracking-wider text-gold-700">
+              Golf Guide
             </p>
-            <div className="mt-5 flex flex-wrap gap-2">
+            <h1 className="mt-2 text-3xl font-black leading-tight text-fairway-950 sm:text-4xl">
+              100타 탈출 전후에
+              <br />
+              바로 써먹는 골프 가이드
+            </h1>
+            <p className="mt-3 max-w-xl text-base leading-relaxed text-fairway-600">
+              레슨 받기 전 알아두면 좋은 기본 용어와 필드 매너부터, 장비·웨어
+              선택 기준과 스코어 관리 핵심까지 알기 쉽게 정리했습니다.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-2">
               {GOLF_INFO_CATEGORIES.map((category) => (
                 <Link
                   key={category.slug}
                   href={`/info/${category.slug}`}
-                  className="rounded-full border border-fairway-200 px-3 py-1.5 text-sm font-bold text-fairway-700 hover:bg-fairway-50"
+                  className="rounded-full border border-fairway-200 bg-white px-4 py-2 text-sm font-bold text-fairway-800 transition-colors hover:border-fairway-400 hover:bg-fairway-50"
                 >
                   {category.title}
                 </Link>
@@ -45,7 +47,7 @@ export default function GolfInfoPage() {
 
           <Link
             href={`/info/${featured.slug}`}
-            className="group overflow-hidden rounded-lg bg-fairway-950 text-white shadow-card"
+            className="group overflow-hidden rounded-2xl bg-fairway-950 text-white shadow-card"
           >
             <div className="relative aspect-[16/10] overflow-hidden">
               <Image
@@ -53,12 +55,12 @@ export default function GolfInfoPage() {
                 alt={featured.title}
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-cover opacity-80 transition-transform duration-300 group-hover:scale-105"
+                className="object-cover opacity-80 transition-transform duration-500 group-hover:scale-105"
                 priority
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-fairway-950 via-fairway-950/20 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-4">
-                <p className="text-xs font-bold text-gold-200">
+              <div className="absolute inset-0 bg-gradient-to-t from-fairway-950 via-fairway-950/30 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 p-5">
+                <p className="text-xs font-extrabold uppercase text-gold-300">
                   {featured.eyebrow}
                 </p>
                 <h2 className="mt-1 text-xl font-black">{featured.title}</h2>
@@ -71,38 +73,38 @@ export default function GolfInfoPage() {
         </div>
       </section>
 
-      <section className="container-page py-8 sm:py-10">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="container-page py-12 sm:py-16">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {GOLF_INFO_CATEGORIES.map((category) => (
             <InfoCard key={category.slug} category={category} />
           ))}
         </div>
       </section>
 
-      <section className="border-t border-fairway-100 bg-cream">
-        <div className="container-page py-8 sm:py-10">
-          <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="text-[13px] font-bold text-gold-700">Ad Partner</p>
-              <h2 className="mt-1 text-xl font-extrabold text-fairway-900">
-                골프용품 광고 배너
-              </h2>
-              <p className="mt-1 text-sm text-fairway-600">
-                콘텐츠를 보는 골퍼에게 장비, 웨어, 필드 준비물 배너를 함께
-                노출합니다.
-              </p>
-            </div>
-            <a
-              href="mailto:contact@100tothefuture.com?subject=골프정보 광고 문의"
-              className="text-sm font-bold text-fairway-700 hover:underline"
-            >
-              광고 문의
-            </a>
+      <section className="container-page pb-8">
+        <div className="card flex flex-col gap-4 bg-fairway-950 p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-8">
+          <div>
+            <p className="text-xs font-extrabold uppercase tracking-wider text-gold-300">
+              1:1 Private Lesson
+            </p>
+            <h2 className="mt-1.5 text-xl font-black sm:text-2xl">
+              글보다 내 스윙을 직접 점검받고 싶다면?
+            </h2>
+            <p className="mt-1 text-sm text-fairway-200">
+              이현 프로에게 현재 타수와 고민을 가볍게 물어보고 100타 탈출
+              방향을 잡아보세요.
+            </p>
           </div>
-          <div className="grid gap-3 md:grid-cols-3">
-            {sponsorBanners.map((banner) => (
-              <SponsorAdCard key={banner.id} banner={banner} />
-            ))}
+          <div className="flex shrink-0 flex-wrap gap-2.5">
+            <Link href="/pros/lee-hyun#direct-contact" className="btn-gold">
+              이현 프로에게 문의
+            </Link>
+            <Link
+              href="/pros"
+              className="btn border border-white/25 bg-white/10 text-white hover:bg-white/20"
+            >
+              프로 둘러보기
+            </Link>
           </div>
         </div>
       </section>
@@ -118,7 +120,7 @@ function InfoCard({
   return (
     <Link
       href={`/info/${category.slug}`}
-      className="group overflow-hidden rounded-lg border border-fairway-100 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-fairway-200 hover:shadow-card"
+      className="card group overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:border-fairway-200 hover:shadow-card-hover"
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-fairway-100">
         <Image
@@ -126,24 +128,24 @@ function InfoCard({
           alt={category.title}
           fill
           sizes="(max-width: 768px) 50vw, 25vw"
-          className="object-cover transition-transform duration-300 group-hover:scale-105"
+          className="object-cover transition-transform duration-500 group-hover:scale-105"
         />
       </div>
-      <div className="p-3">
-        <p className="text-[11px] font-bold uppercase text-gold-700">
+      <div className="p-4">
+        <p className="text-[11px] font-extrabold uppercase text-gold-700">
           {category.eyebrow}
         </p>
-        <h2 className="mt-0.5 text-base font-black text-fairway-900">
+        <h2 className="mt-1 text-lg font-black text-fairway-950">
           {category.title}
         </h2>
-        <p className="mt-1 line-clamp-2 text-[13px] leading-5 text-fairway-600">
+        <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-fairway-600">
           {category.description}
         </p>
-        <div className="mt-3 flex flex-wrap gap-1">
-          {category.highlights.slice(0, 2).map((highlight) => (
+        <div className="mt-3.5 flex flex-wrap gap-1.5">
+          {category.highlights.map((highlight) => (
             <span
               key={highlight}
-              className="rounded-md bg-fairway-50 px-2 py-0.5 text-[11px] font-bold text-fairway-600"
+              className="rounded-md bg-fairway-50 px-2 py-0.5 text-xs font-bold text-fairway-700"
             >
               {highlight}
             </span>

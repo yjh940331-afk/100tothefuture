@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { LESSON_PLACES, REGIONS, SPECIALTIES } from "@/lib/constants";
 import { CONTACT_METHODS, contactMemo } from "@/lib/contact";
+import { formatUtmMemo, trackAdEvent } from "@/lib/analytics";
 
 const SKILL_LEVELS = [
   "처음 시작",
@@ -103,6 +104,30 @@ const initialForm: FormState = {
   memo: "",
 };
 
+function resolveInitialGoal(raw?: string): {
+  goals: string[];
+  diagnoses: string[];
+} {
+  if (!raw?.trim()) return { goals: [], diagnoses: [] };
+  const normalized = raw.trim();
+  const exact = SPECIALTIES.find((item) => item === normalized);
+  const fuzzy =
+    exact ??
+    SPECIALTIES.find((item) => normalized.includes(item)) ??
+    (normalized.includes("100타") || normalized.includes("초보")
+      ? "100타 탈출"
+      : normalized.includes("입문")
+        ? "입문"
+        : undefined);
+
+  if (!fuzzy) return { goals: [], diagnoses: [] };
+  const matchedDiag = DIAGNOSIS_OPTIONS.find((item) => item.goal === fuzzy);
+  return {
+    goals: [fuzzy],
+    diagnoses: matchedDiag ? [matchedDiag.key] : [],
+  };
+}
+
 export function QuoteRequestForm({
   initialGoal,
   member,
@@ -110,18 +135,22 @@ export function QuoteRequestForm({
   initialGoal?: string;
   member?: { name?: string | null; phone?: string | null; region?: string | null } | null;
 } = {}) {
-  const [form, setForm] = useState<FormState>(() => ({
-    ...initialForm,
-    customer_name: member?.name ?? "",
-    customer_phone: member?.phone ?? "",
-    region: member?.region ?? initialForm.region,
-    goals:
-      initialGoal &&
-      SPECIALTIES.includes(initialGoal as (typeof SPECIALTIES)[number])
-        ? [initialGoal]
-        : [],
-  }));
+  const [form, setForm] = useState<FormState>(() => {
+    const resolved = resolveInitialGoal(initialGoal);
+    return {
+      ...initialForm,
+      customer_name: member?.name ?? "",
+      customer_phone: member?.phone ?? "",
+      region:
+        member?.region && REGIONS.includes(member.region as (typeof REGIONS)[number])
+          ? member.region
+          : initialForm.region,
+      goals: resolved.goals,
+      diagnoses: resolved.diagnoses,
+    };
+  });
   const [privacy, setPrivacy] = useState(false);
+  const [thirdParty, setThirdParty] = useState(true);
   const [marketing, setMarketing] = useState(false);
   const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">(
     "idle",
@@ -193,8 +222,8 @@ export function QuoteRequestForm({
       setError("고민 유형이나 목표를 하나 이상 선택해주세요.");
       return;
     }
-    if (!privacy) {
-      setError("개인정보 수집 및 이용 동의가 필요합니다.");
+    if (!privacy || !thirdParty) {
+      setError("개인정보 수집·이용 및 매칭 프로 제공 동의가 필요합니다.");
       return;
     }
 
@@ -209,10 +238,12 @@ export function QuoteRequestForm({
           ? `진단 유형: ${diagnosisLabels.join(", ")}`
           : "",
         contactMemo(contact_method, contact_detail),
+        formatUtmMemo(),
         form.memo.trim(),
       ]
         .filter(Boolean)
-        .join("\n");
+        .join("\n")
+        .slice(0, 790);
 
       const res = await fetch("/api/lesson-requests", {
         method: "POST",
@@ -232,6 +263,7 @@ export function QuoteRequestForm({
         setError(data.error || "견적 요청을 저장하지 못했습니다.");
         return;
       }
+      trackAdEvent("lead_submitted", { channel: "quote_request" });
       setDemo(Boolean(data.demo));
       setRequestId(data.id ?? "");
       setStatus("done");
@@ -502,20 +534,6 @@ export function QuoteRequestForm({
           </ChoiceGroup>
 
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <Field label="현재 구력">
-              <select
-                className="input"
-                value={form.skill_level}
-                onChange={(event) => set("skill_level", event.target.value)}
-              >
-                <option value="">선택 안 함</option>
-                {SKILL_LEVELS.map((level) => (
-                  <option key={level} value={level}>
-                    {level}
-                  </option>
-                ))}
-              </select>
-            </Field>
             <Field label="예산 하한">
               <input
                 className="input"
@@ -573,12 +591,16 @@ export function QuoteRequestForm({
         </div>
       </Field>
 
-      <div className="mt-5 space-y-2 rounded-lg bg-cream p-4">
+      <div className="mt-5 space-y-2 rounded-xl bg-cream p-4">
         <Agreement checked={privacy} onChange={setPrivacy} required>
           개인정보 수집 및 이용에 동의합니다.{" "}
           <Link href="/privacy" className="underline" target="_blank">
             내용 보기
           </Link>
+        </Agreement>
+        <Agreement checked={thirdParty} onChange={setThirdParty} required>
+          맞춤 레슨 제안 및 상담을 위해 연락처와 요청 내용을 매칭된 레슨
+          프로에게 제공하는 것에 동의합니다.
         </Agreement>
         <Agreement checked={marketing} onChange={setMarketing}>
           레슨 추천, 할인, 이벤트 안내를 받을게요.

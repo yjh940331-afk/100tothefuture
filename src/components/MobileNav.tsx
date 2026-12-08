@@ -6,30 +6,32 @@ import { usePathname } from "next/navigation";
 const items = [
   { href: "/", label: "홈", icon: HomeIcon, match: (p: string) => p === "/" },
   {
+    href: "/pros/lee-hyun",
+    label: "이현프로",
+    icon: StarIcon,
+    match: (p: string) => p.startsWith("/pros/lee-hyun"),
+  },
+  {
     href: "/pros",
     label: "프로찾기",
     icon: SearchIcon,
-    match: (p: string) => p.startsWith("/pros"),
+    match: (p: string) => p === "/pros" || (p.startsWith("/pros/") && !p.startsWith("/pros/lee-hyun")),
   },
   {
     href: "/request",
-    label: "견적요청",
+    label: "100타진단",
     icon: DocIcon,
     match: (p: string) => p.startsWith("/request"),
   },
-  {
-    href: "/bookings",
-    label: "내예약",
-    icon: CalIcon,
-    match: (p: string) => p.startsWith("/bookings"),
-  },
 ];
 
-// 숨고식 모바일 하단 탭 네비게이션 (모바일에서만 노출)
 export function MobileNav() {
   const pathname = usePathname() ?? "/";
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-fairway-100 bg-white/95 backdrop-blur sm:hidden">
+    <nav
+      aria-label="모바일 하단 메뉴"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-fairway-100 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden"
+    >
       <div className="mx-auto flex max-w-lg items-stretch">
         {items.map(({ href, label, icon: Icon, match }) => {
           const active = match(pathname);
@@ -37,8 +39,8 @@ export function MobileNav() {
             <Link
               key={href}
               href={href}
-              className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold transition-colors ${
-                active ? "text-fairway-900" : "text-fairway-400"
+              className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-1 py-1.5 text-[11px] font-bold transition-colors ${
+                active ? "text-fairway-950" : "text-fairway-400"
               }`}
             >
               <Icon active={active} />
@@ -68,6 +70,25 @@ function HomeIcon({ active }: { active: boolean }) {
     </svg>
   );
 }
+
+function StarIcon({ active }: { active: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="h-5 w-5"
+      fill={active ? "currentColor" : "none"}
+      stroke="currentColor"
+      strokeWidth={active ? 0 : 1.8}
+      aria-hidden
+    >
+      <path
+        d="M12 2.7l2.9 5.9 6.5.95-4.7 4.58 1.1 6.47L12 17.55 6.2 20.6l1.1-6.47-4.7-4.58 6.5-.95L12 2.7z"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 function SearchIcon({ active }: { active: boolean }) {
   return (
     <svg
@@ -83,6 +104,7 @@ function SearchIcon({ active }: { active: boolean }) {
     </svg>
   );
 }
+
 function DocIcon({ active }: { active: boolean }) {
   return (
     <svg
@@ -103,26 +125,6 @@ function DocIcon({ active }: { active: boolean }) {
         strokeWidth="1.6"
         fill="none"
         strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-function CalIcon({ active }: { active: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="h-5 w-5"
-      fill={active ? "currentColor" : "none"}
-      stroke="currentColor"
-      strokeWidth={active ? 0 : 1.8}
-      aria-hidden
-    >
-      <rect x="4" y="5" width="16" height="16" rx="2" />
-      <path
-        d="M4 9h16M8 3v4M16 3v4"
-        stroke={active ? "#fff" : "currentColor"}
-        strokeWidth="1.6"
-        strokeLinecap="round"
       />
     </svg>
   );

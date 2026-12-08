@@ -44,7 +44,8 @@
 ## 운영 환경변수
 
 ```env
-NEXT_PUBLIC_SITE_URL=https://100tothefuture.yjh940331.workers.dev
+NEXT_PUBLIC_SITE_URL=https://100tothefuture.com
+NEXT_PUBLIC_NAVER_SITE_VERIFICATION=
 ADMIN_NOTIFICATION_WEBHOOK_URL=
 ADMIN_NOTIFICATION_PHONE=
 SMS_NOTIFICATIONS_ENABLED=false
@@ -53,15 +54,29 @@ SOLAPI_API_SECRET=
 SOLAPI_SENDER=
 ```
 
-실제 도메인을 연결하면 `NEXT_PUBLIC_SITE_URL`을 `https://www.도메인`으로 바꾸고 다시 배포하세요.
+`NEXT_PUBLIC_SITE_URL`은 OpenNext 빌드에 사용하는 환경에서 대표 도메인으로 설정합니다.
 
 ## 도메인 연결 순서
 
 1. Cloudflare Workers의 `100tothefuture` Worker에서 Custom domain을 추가합니다.
-2. 사용할 도메인 예: `www.100tothefuture.com`
+2. 운영 대표 주소는 `https://100tothefuture.com`입니다. `www`는 대표 주소로 영구 리다이렉트합니다.
 3. Cloudflare DNS 또는 등록기관 DNS에서 해당 도메인이 Cloudflare로 향하게 설정합니다.
-4. `NEXT_PUBLIC_SITE_URL` Cloudflare secret을 실제 도메인으로 교체합니다.
+4. 빌드 환경의 `NEXT_PUBLIC_SITE_URL`을 대표 주소로 설정합니다.
 5. `npm run cf:deploy`로 다시 배포합니다.
+
+## 네이버 검색 노출
+
+1. [네이버 서치어드바이저](https://searchadvisor.naver.com/) 웹마스터 도구에 `https://100tothefuture.com`을 등록합니다.
+2. HTML 태그 소유확인을 사용할 경우 발급된 태그의 `content` 값만 빌드 환경의 `NEXT_PUBLIC_NAVER_SITE_VERIFICATION`에 설정합니다. 배포 후 홈 HTML의 `<head>`에서 태그가 확인되면 소유확인을 진행합니다.
+3. 사이트맵 제출에서 `https://100tothefuture.com/sitemap.xml`을 제출하고, 웹 페이지 수집에서 홈 URL을 요청합니다.
+4. 수집·색인 리포트와 `site:100tothefuture.com`을 확인합니다. 색인 후에는 `100투더퓨처`, `백투더 퓨처 골프`, `백투더 퓨처`에서 각각 노출을 확인합니다.
+
+## 재오픈 전 확인
+
+- 관리자에서 `supabase/seed.sql`의 예시 프로(`kim-pro`, `park-pro`, `lee-pro`, `jung-pro`)를 확인하고 비공개 처리합니다. 같은 프로의 예시 후기도 숨김 처리한 뒤 `/pros`, 개별 프로 주소, `/sitemap.xml`을 확인합니다.
+- 실제 사업자 정보와 운영 방식으로 이용약관 및 개인정보처리방침을 확정합니다. 현재 견적 요청 폼에는 별도의 제3자 제공 동의가 없지만 배정된 프로 화면에는 신청자 이름과 연락처가 표시됩니다. 동의 절차와 프로 화면의 개인정보 공개 범위를 맞춥니다.
+- 추천 단계에서도 견적 요청의 예산과 희망 요일·시간을 확인합니다. 현재 자동 매칭 점수는 지역·목표·장소를 사용하고, 창립 프로 우선 순위가 점수보다 먼저 적용됩니다.
+- 운영자 테스트 연락처를 사용해 견적 접수, 운영자 수신, 프로 제안, 고객 안내, 예약 확정 및 취소를 검증합니다. 문자와 웹훅의 로그를 확인합니다.
 
 ## service role key 재발급
 

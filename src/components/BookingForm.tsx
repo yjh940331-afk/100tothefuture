@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { Instructor } from "@/lib/types";
 import { REGIONS } from "@/lib/constants";
 import { CONTACT_METHODS, contactMemo } from "@/lib/contact";
+import { formatUtmMemo, trackAdEvent } from "@/lib/analytics";
 
 const priceLabel = (price: number) =>
   price > 0 ? `${price.toLocaleString("ko-KR")}원` : "상담 후 안내";
@@ -16,14 +17,21 @@ export function BookingForm({
   pro: Instructor;
   member?: { name?: string | null; phone?: string | null; region?: string | null } | null;
 }) {
+  const defaultRegion =
+    member?.region && REGIONS.includes(member.region as (typeof REGIONS)[number])
+      ? member.region
+      : REGIONS.includes(pro.region as (typeof REGIONS)[number])
+        ? pro.region
+        : "지역 협의";
+
   const [form, setForm] = useState({
     student_name: member?.name ?? "",
     student_phone: member?.phone ?? "",
-    contact_method: "sms",
+    contact_method: "kakao",
     contact_detail: "",
     preferred_date: "",
     preferred_time: "",
-    region: member?.region ?? pro.region,
+    region: defaultRegion,
     lesson_package_id: "",
     goal: "",
   });
@@ -60,10 +68,12 @@ export function BookingForm({
       const { contact_method, contact_detail, ...payload } = form;
       const contactGoal = [
         contactMemo(contact_method, contact_detail),
+        formatUtmMemo(),
         form.goal.trim(),
       ]
         .filter(Boolean)
-        .join("\n");
+        .join("\n")
+        .slice(0, 490);
 
       const res = await fetch("/api/bookings", {
         method: "POST",
@@ -78,6 +88,10 @@ export function BookingForm({
       });
       const data = await res.json();
       if (data.ok) {
+        trackAdEvent("lead_submitted", {
+          pro: pro.slug,
+          channel: "booking_form",
+        });
         setDemo(Boolean(data.demo));
         setBookingId(data.id ?? "");
         setStatus("done");
@@ -109,10 +123,11 @@ export function BookingForm({
           </svg>
         </div>
         <h2 className="mt-4 text-xl font-black text-fairway-900">
-          예약 요청이 접수되었습니다.
+          {pro.display_name} 상담 요청이 접수되었어요!
         </h2>
-        <p className="mt-2 text-fairway-600">
-          운영자가 확인한 뒤 입력하신 연락처로 일정 확정을 안내드립니다.
+        <p className="mt-2 text-sm leading-relaxed text-fairway-600">
+          남겨주신 연락처로 일정과 레슨 안내를 빠르게 드리겠습니다. 더 빠른
+          소통을 원하시면 아래 채널로도 바로 편하게 연락하실 수 있어요.
         </p>
         {bookingId && (
           <div className="mt-5 rounded-lg border border-fairway-100 bg-white p-4 text-left">
@@ -241,6 +256,7 @@ export function BookingForm({
             value={form.region}
             onChange={(event) => set("region", event.target.value)}
           >
+            <option value="지역 협의">지역 협의 (수도권·기타)</option>
             {REGIONS.map((region) => (
               <option key={region} value={region}>
                 {region}

@@ -50,20 +50,20 @@ export default async function ProsPage({
     <>
       <DemoBanner />
       <div className="border-b border-fairway-100 bg-white">
-        <div className="container-page grid gap-6 py-10 lg:grid-cols-[1fr_360px] lg:items-end">
+        <div className="container-page grid gap-6 py-10 lg:grid-cols-[1fr_360px] lg:items-end sm:py-12">
           <div>
-            <span className="text-sm font-bold text-gold-700">
-              검증 프로 매칭
+            <span className="text-xs font-extrabold uppercase tracking-wider text-gold-700">
+              Verified Pro Matching
             </span>
-            <h1 className="mt-2 text-3xl font-black text-fairway-900 sm:text-4xl">
-              레슨프로 찾기
+            <h1 className="mt-2 text-3xl font-black text-fairway-950 sm:text-4xl">
+              검증 레슨프로 찾기
             </h1>
-            <p className="mt-2 max-w-2xl text-fairway-600">
-              지역, 전문 분야, 가격, 가능 시간으로 좁혀보고 내 목표에 맞는
-              프로에게 상담을 요청하세요.
+            <p className="mt-2 max-w-2xl text-base leading-relaxed text-fairway-600">
+              대표 프로 이현 프로를 비롯해 지역·전문 분야·스타일이 다른 검증
+              프로들을 비교하고 바로 문의하세요.
             </p>
           </div>
-          <div className="grid grid-cols-3 overflow-hidden rounded-lg border border-fairway-100 bg-cream text-center">
+          <div className="grid grid-cols-3 overflow-hidden rounded-2xl border border-fairway-100 bg-cream text-center">
             <MiniStat label="등록 프로" value={`${pros.length}명`} />
             <MiniStat label="적용 필터" value={`${activeFilterCount}개`} />
             <MiniStat

@@ -29,7 +29,7 @@ export function ProTabBar({ tabs }: { tabs: ProTab[] }) {
   }, [tabs]);
 
   return (
-    <nav className="sticky top-14 z-30 border-b border-fairway-100 bg-white/95 backdrop-blur sm:top-16">
+    <nav className="sticky top-16 z-30 border-b border-fairway-100 bg-white/95 backdrop-blur">
       <div className="container-page flex gap-1 overflow-x-auto scrollbar-none">
         {tabs.map((t) => (
           <a

@@ -7,7 +7,9 @@ const nextConfig = {
     remotePatterns: [
       // Supabase Storage 공개 버킷 (프로필/자격증 이미지)
       { protocol: "https", hostname: "*.supabase.co" },
-      // 시드 데이터용 임시 이미지 (실서비스에선 제거)
+      // YouTube 레슨 영상 썸네일
+      { protocol: "https", hostname: "i.ytimg.com" },
+      // 시드 데이터 및 에디토리얼 이미지
       { protocol: "https", hostname: "images.unsplash.com" },
     ],
   },

@@ -3,44 +3,50 @@ import { BrandLogo } from "@/components/BrandLogo";
 
 export function Footer() {
   return (
-    <footer className="mt-20 border-t border-fairway-100 bg-[#101712] text-fairway-100">
-      <div className="container-page grid gap-8 py-12 sm:grid-cols-2 lg:grid-cols-4">
-        <div>
+    <footer className="mt-20 border-t border-fairway-900 bg-[#0d1812] text-fairway-100">
+      <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="space-y-3">
           <BrandLogo tone="light" />
-          <p className="mt-3 max-w-xs text-sm leading-relaxed text-fairway-300">
-            골퍼의 목표와 검증된 레슨 프로를 연결하는 골프 레슨 매칭 플랫폼.
+          <p className="max-w-xs text-sm leading-relaxed text-fairway-300">
+            100타 탈출을 원하는 골퍼와 검증된 레슨 프로를 연결하는 골프 레슨
+            매칭 플랫폼.
           </p>
         </div>
 
         <div>
-          <h4 className="mb-3 text-sm font-bold text-white">서비스</h4>
-          <ul className="space-y-2 text-sm text-fairway-300">
+          <h4 className="mb-3.5 text-sm font-bold text-white">서비스</h4>
+          <ul className="space-y-2.5 text-sm text-fairway-300">
             <li>
-              <Link href="/request" className="hover:text-white">
-                맞춤 견적 요청
+              <Link href="/pros/lee-hyun" className="hover:text-gold-300">
+                대표 프로 · 이현 프로
               </Link>
             </li>
             <li>
               <Link href="/pros" className="hover:text-white">
-                프로 찾기
+                검증 프로 찾기
+              </Link>
+            </li>
+            <li>
+              <Link href="/request" className="hover:text-white">
+                100타 탈출 진단
               </Link>
             </li>
             <li>
               <Link href="/info" className="hover:text-white">
-                골프정보
+                골프 가이드
               </Link>
             </li>
             <li>
               <Link href="/pro/apply" className="hover:text-white">
-                프로 신청
+                프로 입점 신청
               </Link>
             </li>
           </ul>
         </div>
 
         <div>
-          <h4 className="mb-3 text-sm font-bold text-white">약관·정책</h4>
-          <ul className="space-y-2 text-sm text-fairway-300">
+          <h4 className="mb-3.5 text-sm font-bold text-white">약관 · 정책</h4>
+          <ul className="space-y-2.5 text-sm text-fairway-300">
             <li>
               <Link href="/terms" className="hover:text-white">
                 이용약관
@@ -60,18 +66,34 @@ export function Footer() {
         </div>
 
         <div>
-          <h4 className="mb-3 text-sm font-bold text-white">문의</h4>
-          <ul className="space-y-2 text-sm text-fairway-300">
-            <li>contact@100tothefuture.com</li>
+          <h4 className="mb-3.5 text-sm font-bold text-white">고객 · 제휴 문의</h4>
+          <ul className="space-y-2.5 text-sm text-fairway-300">
             <li>
-              <Link href="/admin" className="hover:text-white">
-                관리자
-              </Link>
+              <a
+                href="mailto:contact@100tothefuture.com"
+                className="hover:text-white"
+              >
+                contact@100tothefuture.com
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://www.instagram.com/leehyun_golf/"
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-gold-300"
+              >
+                이현 프로 Instagram @leehyun_golf
+              </a>
+            </li>
+            <li className="text-xs leading-relaxed text-fairway-400">
+              100투더퓨처는 골퍼와 검증된 레슨 프로를 연결하는 플랫폼입니다.
             </li>
           </ul>
         </div>
       </div>
-      <div className="border-t border-white/10 py-5 text-center text-xs text-fairway-400">
+
+      <div className="border-t border-white/10 py-6 text-center text-xs text-fairway-400">
         © {new Date().getFullYear()} 100 to the Future. All rights reserved.
       </div>
     </footer>

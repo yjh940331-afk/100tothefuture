@@ -80,23 +80,41 @@ export default async function RequestPage({
           <QuoteRequestForm initialGoal={initialGoal} member={member} />
         </section>
         <aside className="space-y-4 lg:sticky lg:top-24 lg:h-fit">
-          <div className="motion-fade-up motion-delay-1 rounded-lg border border-fairway-100 bg-white p-4 shadow-sm">
+          <div className="motion-fade-up motion-delay-1 card p-5">
+            <p className="text-xs font-extrabold text-gold-700">
+              대표 프로 바로 문의
+            </p>
+            <h2 className="mt-1 text-base font-black text-fairway-950">
+              이현 프로에게 바로 물어보실래요?
+            </h2>
+            <p className="mt-1.5 text-xs leading-relaxed text-fairway-600">
+              긴 요청서 없이 현재 타수와 고민만 고르면 카톡·인스타 DM으로
+              바로 문의할 수 있습니다.
+            </p>
+            <Link
+              href="/pros/lee-hyun#direct-contact"
+              className="btn-kakao mt-4 w-full !min-h-10 text-xs"
+            >
+              이현 프로 바로 문의하기
+            </Link>
+          </div>
+          <div className="motion-fade-up motion-delay-2 card p-5">
             <h2 className="text-base font-black text-fairway-900">매칭 기준</h2>
             <ul className="mt-3 space-y-2 text-sm text-fairway-600">
-              <li>고민 유형</li>
-              <li>지역과 시간</li>
-              <li>후기와 검증 뱃지</li>
+              <li>• 현재 타수와 핵심 고민 유형</li>
+              <li>• 희망 지역과 가능 시간대</li>
+              <li>• 검증 이력과 레슨 스타일</li>
             </ul>
           </div>
-          <div className="motion-fade-up motion-delay-2 rounded-lg border border-fairway-100 bg-cream p-4">
+          <div className="motion-fade-up motion-delay-3 rounded-2xl border border-fairway-100 bg-cream p-5">
             <p className="text-sm font-bold text-fairway-800">
-              프로로 활동하시나요?
+              골프 레슨 프로로 활동하시나요?
             </p>
             <Link
               href="/pro/apply"
               className="btn-primary mt-3 inline-flex w-full justify-center"
             >
-              프로 신청하기
+              검증 프로 입점 신청
             </Link>
           </div>
         </aside>

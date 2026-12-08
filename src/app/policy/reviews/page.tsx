@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
 import { LegalLayout } from "@/components/LegalLayout";
+import { pageSeo } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "리뷰 운영정책" };
+export const metadata: Metadata = pageSeo({
+  title: "리뷰 운영정책",
+  description:
+    "레슨 후기 작성 자격, 노출 기준, 신고 처리와 혜택 표시 기준을 안내합니다.",
+  path: "/policy/reviews",
+});
 
 export default function ReviewPolicyPage() {
   return (

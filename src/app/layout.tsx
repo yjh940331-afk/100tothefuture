@@ -4,17 +4,20 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { MobileNav } from "@/components/MobileNav";
 import { JsonLd } from "@/components/JsonLd";
-import { SITE_URL } from "@/lib/site";
+import { AnalyticsScripts } from "@/components/AnalyticsScripts";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import {
   DEFAULT_DESCRIPTION,
   DEFAULT_OG_IMAGE,
   DEFAULT_TITLE,
   SEO_KEYWORDS,
-  SITE_NAME,
   absoluteUrl,
   organizationJsonLd,
   websiteJsonLd,
 } from "@/lib/seo";
+
+const naverVerification =
+  process.env.NEXT_PUBLIC_NAVER_SITE_VERIFICATION?.trim();
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -25,16 +28,21 @@ export const metadata: Metadata = {
   },
   description: DEFAULT_DESCRIPTION,
   keywords: SEO_KEYWORDS,
-  alternates: {
-    canonical: SITE_URL,
-  },
+  verification: naverVerification
+    ? { other: { "naver-site-verification": naverVerification } }
+    : undefined,
   icons: {
-    icon: "/favicon.ico",
+    icon: "/icon.svg",
+  },
+  alternates: {
+    types: {
+      "application/rss+xml": absoluteUrl("/rss.xml"),
+    },
   },
   openGraph: {
     type: "website",
     locale: "ko_KR",
-    url: SITE_URL,
+    url: absoluteUrl(),
     siteName: SITE_NAME,
     title: DEFAULT_TITLE,
     description: DEFAULT_DESCRIPTION,
@@ -44,7 +52,7 @@ export const metadata: Metadata = {
         type: "image/jpeg",
         width: 1200,
         height: 630,
-        alt: "100 to the Future 골프 레슨 매칭",
+        alt: `${SITE_NAME} 골프 레슨 매칭`,
       },
     ],
   },
@@ -74,6 +82,7 @@ export default function RootLayout({
     <html lang="ko">
       <body className="min-h-screen bg-cream font-sans text-fairway-900 antialiased">
         <JsonLd data={[organizationJsonLd(), websiteJsonLd()]} />
+        <AnalyticsScripts />
         <Header />
         <main className="min-h-[60vh]">{children}</main>
         <Footer />

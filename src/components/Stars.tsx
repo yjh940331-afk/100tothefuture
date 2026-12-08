@@ -24,12 +24,19 @@ export function Stars({ value, size = 16 }: { value: number; size?: number }) {
 export function RatingInline({
   value,
   count,
+  emptyLabel = "검증 완료 · 상담 가능",
 }: {
   value: number;
   count: number;
+  emptyLabel?: string;
 }) {
   if (!count) {
-    return <span className="text-sm text-fairway-400">아직 후기가 없어요</span>;
+    return (
+      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-fairway-700">
+        <span className="h-1.5 w-1.5 rounded-full bg-gold-500" aria-hidden />
+        {emptyLabel}
+      </span>
+    );
   }
   return (
     <span className="inline-flex items-center gap-1.5 text-sm">

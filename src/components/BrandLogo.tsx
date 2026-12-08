@@ -1,3 +1,5 @@
+import { SITE_NAME } from "@/lib/site";
+
 type BrandLogoProps = {
   tone?: "dark" | "light";
   compact?: boolean;
@@ -69,7 +71,7 @@ export function BrandLogo({
           <span
             className={`block truncate text-[15px] font-black ${styles.title}`}
           >
-            Future Golf
+            {SITE_NAME}
           </span>
           {!compact && (
             <span

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 
 type Answer = {
@@ -21,6 +22,7 @@ type ResultTier = {
   headline: string;
   tease: string;
   cta: string;
+  goalKey: string;
   tone: string;
 };
 
@@ -195,7 +197,8 @@ const RESULT_TIERS: ResultTier[] = [
     badge: "초보 놀리는 쪽",
     headline: "100점 만점에 거의 프로 지망생",
     tease: "초보라고 말하면 동반자가 믿지 않습니다.",
-    cta: "상급 레슨으로 디테일만 다듬기",
+    cta: "비거리·디테일 원포인트 받기",
+    goalKey: "비거리",
     tone: "bg-fairway-900 text-white",
   },
   {
@@ -204,7 +207,8 @@ const RESULT_TIERS: ResultTier[] = [
     badge: "80점대 실력자",
     headline: "룰, 매너, 연습 포인트가 꽤 탄탄해요",
     tease: "친구들 앞에서 오늘은 살짝 자랑해도 됩니다.",
-    cta: "약점만 골라 레슨 받기",
+    cta: "약점만 골라 1:1 레슨 받기",
+    goalKey: "드라이버",
     tone: "bg-fairway-700 text-white",
   },
   {
@@ -214,6 +218,7 @@ const RESULT_TIERS: ResultTier[] = [
     headline: "초보 티는 나지만 이미 방향은 잡혔어요",
     tease: "놀림은 받지만 반박할 근거도 조금 있습니다.",
     cta: "100타 탈출 루틴 만들기",
+    goalKey: "100타 탈출",
     tone: "bg-gold-400 text-fairway-950",
   },
   {
@@ -222,7 +227,8 @@ const RESULT_TIERS: ResultTier[] = [
     badge: "필드 보호 관찰",
     headline: "기본 매너와 상황 판단부터 잡으면 빨라요",
     tease: "카트에서 제일 많이 이름 불릴 가능성이 높습니다.",
-    cta: "처음부터 편하게 배우기",
+    cta: "100타 탈출 기초부터 잡기",
+    goalKey: "100타 탈출",
     tone: "bg-gold-200 text-fairway-950",
   },
   {
@@ -231,7 +237,8 @@ const RESULT_TIERS: ResultTier[] = [
     badge: "오늘부터 1일",
     headline: "아직은 스윙보다 생존 매너가 먼저예요",
     tease: "친구들이 놀리기 전에 먼저 공유하면 선제공격입니다.",
-    cta: "초보 전용 레슨 찾기",
+    cta: "입문 전용 1:1 레슨 찾기",
+    goalKey: "입문",
     tone: "bg-white text-fairway-950",
   },
 ];
@@ -376,13 +383,13 @@ export function GolfRookieQuiz({
               친구 점수 내고 바로 공유하기.
             </p>
             {showStandaloneLink && (
-              <a
+              <Link
                 href="/quiz"
                 className="mt-2 inline-flex items-center gap-1 text-[11px] font-black text-gold-200 hover:underline"
               >
                 퀴즈 페이지만 보기
                 <ArrowRightIcon />
-              </a>
+              </Link>
             )}
             <div className="mt-2 grid grid-cols-3 gap-1.5 lg:grid-cols-1">
               <QuizStat label="90+" value="고수" />
@@ -478,7 +485,7 @@ export function GolfRookieQuiz({
                   </div>
                   <ResultMascot score={score} />
                 </div>
-                <p className="mt-2 inline-flex rounded-full bg-white/18 px-2.5 py-1 text-[11px] font-black ring-1 ring-current/10">
+                <p className="mt-2 inline-flex rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-black ring-1 ring-current/10">
                   {tier.badge}
                 </p>
                 <h3 className="mt-3 text-lg font-black leading-tight sm:text-xl">
@@ -537,12 +544,20 @@ export function GolfRookieQuiz({
                     다시 하기
                   </button>
                 </div>
-                <a
-                  href={`/request?goal=${encodeURIComponent(tier.cta)}`}
-                  className="mt-2.5 flex min-h-9 items-center justify-center rounded-lg bg-fairway-50 px-4 py-1.5 text-[12px] font-black text-fairway-800 transition hover:bg-fairway-100 sm:text-[13px]"
-                >
-                  {tier.cta}
-                </a>
+                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                  <Link
+                    href="/pros/lee-hyun#direct-contact"
+                    className="btn-kakao !min-h-10 !px-3 text-xs sm:text-sm"
+                  >
+                    이현 프로에게 바로 상담
+                  </Link>
+                  <Link
+                    href={`/request?goal=${encodeURIComponent(tier.goalKey)}`}
+                    className="flex min-h-10 items-center justify-center rounded-xl bg-fairway-50 px-3 py-2 text-xs font-extrabold text-fairway-800 transition hover:bg-fairway-100 sm:text-sm"
+                  >
+                    {tier.cta} →
+                  </Link>
+                </div>
                 {status && (
                   <p className="mt-3 text-[12px] font-bold text-fairway-500">
                     {status}

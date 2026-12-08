@@ -5,20 +5,21 @@
 @tailwind utilities;
 
 :root {
-  --background: #f7f7f5;
-  --foreground: #1b2b22;
+  --background: #faf8f3;
+  --foreground: #14261c;
 }
 
-/* 전역 기준 글자를 15px로 축소 → 텍스트·여백 전반이 촘촘해짐 (숨고형 밀도) */
 html {
-  font-size: 15px;
+  font-size: 16px;
   scroll-behavior: smooth;
 }
 
 body {
   color: var(--foreground);
   background: var(--background);
-  letter-spacing: 0;
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+  overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -28,7 +29,7 @@ body {
     text-wrap: balance;
   }
   .container-page {
-    @apply mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8;
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8;
   }
   .scrollbar-none {
     scrollbar-width: none;
@@ -37,78 +38,75 @@ body {
     display: none;
   }
   .motion-hero-drift {
-    animation: hero-drift 18s ease-in-out infinite alternate;
+    animation: hero-drift 22s ease-in-out infinite alternate;
     will-change: transform;
   }
   .motion-fade-up {
-    animation: fade-up 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: fade-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
   .motion-delay-1 {
-    animation-delay: 0.12s;
+    animation-delay: 0.1s;
   }
   .motion-delay-2 {
-    animation-delay: 0.22s;
+    animation-delay: 0.2s;
   }
   .motion-delay-3 {
-    animation-delay: 0.34s;
-  }
-  .motion-button-pop {
-    animation: button-pop 1.8s ease-in-out infinite;
+    animation-delay: 0.3s;
   }
   .motion-live-dot {
-    animation: live-dot 1.4s ease-in-out infinite;
+    animation: live-dot 1.8s ease-in-out infinite;
   }
   .motion-slide-progress {
-    animation: slide-progress 3.6s linear both;
+    animation: slide-progress 4.2s linear both;
     transform-origin: left center;
   }
-  .motion-marquee {
-    animation: marquee 24s linear infinite;
-  }
-  .motion-marquee:hover {
-    animation-play-state: paused;
-  }
   .motion-reveal {
-    animation: reveal 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: reveal 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
   .motion-pop-in {
-    animation: pop-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: pop-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
   .motion-backdrop-in {
-    animation: backdrop-in 0.22s ease-out both;
+    animation: backdrop-in 0.2s ease-out both;
   }
   .motion-drawer-in {
-    animation: drawer-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: drawer-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 }
 
 @layer components {
   .btn {
-    @apply inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-[13px] font-semibold transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-fairway-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-fairway-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-primary {
-    @apply btn bg-fairway-900 text-white hover:bg-fairway-800;
+    @apply btn bg-fairway-900 text-white shadow-sm hover:bg-fairway-800;
   }
   .btn-gold {
-    @apply btn bg-gold-400 text-fairway-950 hover:bg-gold-500;
+    @apply btn bg-gold-400 text-fairway-950 shadow-sm hover:bg-gold-300;
+  }
+  .btn-kakao {
+    @apply btn bg-[#FEE500] text-[#191600] shadow-sm hover:bg-[#f4dc00];
+  }
+  .btn-instagram {
+    @apply btn border border-fairway-200 bg-white text-fairway-900 shadow-sm hover:border-fairway-400 hover:bg-fairway-50;
   }
   .btn-outline {
     @apply btn border border-fairway-200 bg-white text-fairway-800 hover:border-fairway-400 hover:bg-fairway-50;
   }
   .card {
-    @apply rounded-xl border border-fairway-100 bg-white shadow-card;
+    @apply rounded-2xl border border-fairway-100/90 bg-white shadow-card;
   }
   .input {
-    @apply w-full rounded-lg border border-fairway-200 bg-white px-3 py-2 text-[13px] text-fairway-900 placeholder:text-fairway-400 focus:border-fairway-500 focus:outline-none focus:ring-2 focus:ring-fairway-500/20;
+    @apply min-h-11 w-full rounded-xl border border-fairway-200 bg-white px-3.5 py-2.5 text-sm text-fairway-900 placeholder:text-fairway-400 transition-colors focus:border-fairway-600 focus:outline-none focus:ring-2 focus:ring-fairway-500/20;
   }
   .label {
-    @apply mb-1 block text-[13px] font-semibold text-fairway-800;
+    @apply mb-1.5 block text-[13px] font-bold text-fairway-800;
   }
   .legal h2 {
-    @apply mt-5 text-base font-bold text-fairway-900;
+    @apply mt-6 text-base font-bold text-fairway-900;
   }
   .legal ul {
-    @apply list-disc space-y-1 pl-5;
+    @apply list-disc space-y-1.5 pl-5;
   }
 }
 
@@ -117,14 +115,14 @@ body {
     transform: scale(1) translate3d(0, 0, 0);
   }
   to {
-    transform: scale(1.06) translate3d(-1.5%, 1%, 0);
+    transform: scale(1.04) translate3d(-1%, 0.8%, 0);
   }
 }
 
 @keyframes fade-up {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
@@ -132,25 +130,15 @@ body {
   }
 }
 
-@keyframes button-pop {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-2px);
-  }
-}
-
 @keyframes live-dot {
   0%,
   100% {
     opacity: 0.45;
-    transform: scale(0.85);
+    transform: scale(0.88);
   }
   50% {
     opacity: 1;
-    transform: scale(1.2);
+    transform: scale(1.15);
   }
 }
 
@@ -163,19 +151,10 @@ body {
   }
 }
 
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
 @keyframes reveal {
   from {
     opacity: 0;
-    transform: translateY(-8px);
+    transform: translateY(-6px);
   }
   to {
     opacity: 1;
@@ -186,7 +165,7 @@ body {
 @keyframes pop-in {
   from {
     opacity: 0;
-    transform: scale(0.96);
+    transform: scale(0.97);
   }
   to {
     opacity: 1;
@@ -222,7 +201,6 @@ body {
     transition-duration: 0.01ms !important;
   }
 
-  .motion-marquee,
   .motion-hero-drift {
     transform: none !important;
   }

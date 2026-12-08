@@ -1,24 +1,24 @@
 import type { Metadata } from "next";
-import { SITE_URL } from "./site";
+import { SITE_NAME, SITE_NAME_ALTERNATE, SITE_NAME_EN, SITE_URL } from "./site";
 
-export const SITE_NAME = "100 to the Future";
-export const DEFAULT_TITLE = "100 to the Future | 골프 레슨 매칭 플랫폼";
+export const DEFAULT_TITLE = `${SITE_NAME} 골프 | 이현 프로·100타 탈출 골프 레슨 매칭`;
 export const DEFAULT_DESCRIPTION =
-  "지역, 목표, 시간, 예산에 맞는 검증 골프 레슨 프로를 비교하고 상담·예약할 수 있는 골프 레슨 매칭 플랫폼.";
+  "100타 탈출을 준비하는 골퍼를 위한 검증 골프 레슨 매칭 플랫폼 100투더퓨처. JTBC GOLF 출연 이현 프로의 1:1 백타탈출·드라이버·비거리 레슨부터 맞춤 프로 비교까지 카카오톡·DM으로 편하게 문의하세요.";
 export const KAKAO_OG_IMAGE = "/og-golf-start-kakao.jpg";
 export const DEFAULT_OG_IMAGE = KAKAO_OG_IMAGE;
 
 export const SEO_KEYWORDS = [
-  "골프레슨",
-  "골프 레슨",
-  "골프 프로",
-  "골프 레슨 예약",
-  "골프 레슨 견적",
+  "100투더퓨처 골프",
+  "이현 프로 골프레슨",
+  "JTBC 이현 프로",
   "100타 탈출",
-  "드라이버 레슨",
+  "백타 탈출 레슨",
+  "골프레슨",
+  "골프 개인레슨",
+  "드라이버 슬라이스 레슨",
   "비거리 레슨",
   "골프 초보 레슨",
-  "골프 개인레슨",
+  "수도권 골프레슨",
 ];
 
 export function absoluteUrl(pathOrUrl = "/") {
@@ -107,9 +107,9 @@ export function organizationJsonLd() {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: SITE_NAME,
-    url: SITE_URL,
-    logo: absoluteUrl("/favicon.ico"),
-    sameAs: ["https://www.instagram.com/leehyun__golf"],
+    alternateName: [SITE_NAME_EN, SITE_NAME_ALTERNATE],
+    url: absoluteUrl(),
+    logo: absoluteUrl("/icon.svg"),
   };
 }
 
@@ -118,7 +118,8 @@ export function websiteJsonLd() {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: SITE_NAME,
-    url: SITE_URL,
+    alternateName: [SITE_NAME_EN, SITE_NAME_ALTERNATE],
+    url: absoluteUrl(),
     inLanguage: "ko-KR",
     description: DEFAULT_DESCRIPTION,
   };

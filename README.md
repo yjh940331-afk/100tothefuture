@@ -4,11 +4,11 @@
 
 > "100타 탈출, 혼자 고민하지 말고 검증된 프로와 시작하세요."
 
-- 프론트/백엔드: **Next.js 15 (App Router, TypeScript)**
+- 프론트/백엔드: **Next.js 16 (App Router, TypeScript)**
 - 데이터베이스/인증: **Supabase (PostgreSQL)**
 - 이미지 스토리지: **Cloudflare R2**
 - 배포: **Cloudflare Workers** (`@opennextjs/cloudflare`, Wrangler)
-- 도메인: `www.100tothefuture.com`
+- 대표 도메인: `https://100tothefuture.com`
 
 ---
 
@@ -35,10 +35,10 @@
 
 ## 🚀 로컬 실행
 
-Node 20 이상 필요 (`.nvmrc` = 20.17.0).
+Node 22.12 이상 필요 (`.nvmrc` = 22).
 
 ```bash
-nvm use            # 또는 nvm install 20.17.0
+nvm use            # 미설치 시 nvm install 22
 npm install
 cp .env.example .env.local   # (선택) Supabase 없이도 데모 모드로 실행됨
 npm run dev        # http://localhost:3000
@@ -109,12 +109,9 @@ npm run cf:deploy     # 빌드 + Cloudflare 배포 (wrangler 로그인 필요)
 
 ### 도메인 연결 (가비아에서 구매한 `100tothefuture.com`)
 
-1. Cloudflare Workers → **Custom domains** 에 `www.100tothefuture.com` 추가
-2. 가비아 DNS 또는 네임서버를 Cloudflare로 이전 후:
-   - `www` → Pages (CNAME)
-   - `100tothefuture.com`(루트) → `www` 로 **301 리다이렉트** (Cloudflare Redirect Rule)
-3. HTTPS/SSL: Cloudflare가 자동 발급 (Full 모드 권장)
-4. 검색 등록: Google Search Console, 네이버 서치어드바이저 에 `sitemap.xml` 제출
+1. 운영 Worker의 **Custom domains**에 `100tothefuture.com`을 연결합니다.
+2. `www.100tothefuture.com`은 같은 경로의 `https://100tothefuture.com`으로 영구 리다이렉트합니다.
+3. 검색 등록과 배포 확인은 [운영 메모](docs/operations.md)를 따릅니다.
 
 ---
 
