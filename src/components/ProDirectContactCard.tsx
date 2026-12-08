@@ -17,6 +17,8 @@ type ProDirectContactCardProps = {
   variant?: "spotlight" | "sidebar";
   defaultScore?: string;
   defaultStruggle?: string;
+  syncedStruggle?: string;
+  watchedVideoTitle?: string;
   showProfileLink?: boolean;
 };
 
@@ -26,10 +28,21 @@ export function ProDirectContactCard({
   variant = "spotlight",
   defaultScore = QUICK_SCORE_OPTIONS[2],
   defaultStruggle = QUICK_STRUGGLE_OPTIONS[0],
+  syncedStruggle,
+  watchedVideoTitle,
   showProfileLink = false,
 }: ProDirectContactCardProps) {
   const [score, setScore] = useState<string>(defaultScore);
-  const [struggle, setStruggle] = useState<string>(defaultStruggle);
+  const [manualOverride, setManualOverride] = useState<{
+    forSynced: string | undefined;
+    value: string;
+  } | null>(null);
+  const struggle =
+    manualOverride && manualOverride.forSynced === syncedStruggle
+      ? manualOverride.value
+      : (syncedStruggle ?? defaultStruggle);
+  const setStruggle = (next: string) =>
+    setManualOverride({ forSynced: syncedStruggle, value: next });
   const [feedback, setFeedback] = useState<string>("");
   const [kakaoModalOpen, setKakaoModalOpen] = useState(false);
 
@@ -47,8 +60,9 @@ export function ProDirectContactCard({
         proName: contact.displayName,
         score,
         struggle,
+        videoTitle: watchedVideoTitle,
       }),
-    [contact.displayName, score, struggle],
+    [contact.displayName, score, struggle, watchedVideoTitle],
   );
 
   async function copyMessage() {

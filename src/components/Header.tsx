@@ -9,6 +9,7 @@ import { getSupabaseBrowser } from "@/lib/supabase-browser";
 
 const NAV = [
   { href: "/pros/lee-hyun", label: "이현 프로", featured: true },
+  { href: "/lessons", label: "영상 처방전", featured: false },
   { href: "/pros", label: "프로 찾기", featured: false },
   { href: "/request", label: "100타 진단", featured: false },
   { href: "/info", label: "골프 가이드", featured: false },
@@ -22,7 +23,12 @@ const MOBILE_GROUPS = [
       {
         href: "/pros/lee-hyun",
         label: "이현 프로 1:1 백타탈출",
-        desc: "JTBC GOLF 출연 · 카톡·DM 바로 문의",
+        desc: "JTBC GOLF 200만+ 조회 · 카톡·DM 문의",
+      },
+      {
+        href: "/lessons",
+        label: "이현 프로 무료 영상 처방전",
+        desc: "고민별 JTBC GOLF 대표 레슨 10편",
       },
     ],
   },

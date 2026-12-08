@@ -18,6 +18,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { ProAvatar } from "@/components/ProAvatar";
 import { YouTubeFacade } from "@/components/YouTubeFacade";
+import { ProVideoTabs } from "@/components/ProVideoTabs";
 import {
   ProDirectContactCard,
   InstagramIcon,
@@ -345,7 +346,7 @@ export default async function ProDetailPage({
               />
               <InfoRow
                 icon={<WonIcon />}
-                label="레슨 안내"
+                label="레슨 시작가"
                 value={wonFrom(pro.price_from)}
               />
             </div>
@@ -393,6 +394,71 @@ export default async function ProDetailPage({
               </div>
             </div>
 
+            <div className="mt-6 space-y-4 rounded-2xl border border-fairway-100 bg-white p-5 sm:p-6">
+              <h3 className="text-base font-extrabold text-fairway-950">
+                첫 골프 레슨, 결제 전에 확인할 4가지
+              </h3>
+              <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-fairway-700">
+                <li>
+                  <strong>레슨 목표</strong> · 위 전문 분야를 보고 내 고민을 첫
+                  시간에 다룰 수 있는지 물어보세요.
+                </li>
+                <li>
+                  <strong>진행 방식</strong> · 회당 레슨 시간과 스윙
+                  촬영·피드백이 포함되는지 확인하세요.
+                </li>
+                <li>
+                  <strong>장소와 시간</strong> · 프로 소개의 레슨 장소와 가능
+                  일정을 보고 정확한 연습장과 시간을 조율하세요.
+                </li>
+                <li>
+                  <strong>총비용</strong> · 타석료나 공값을 포함해 실제로 얼마를
+                  내는지 확인하세요.
+                </li>
+              </ol>
+              <Link href="/request" className="btn-outline">
+                프로를 아직 못 골랐다면 견적 요청
+              </Link>
+            </div>
+
+            {pro.packages.length > 0 && (
+              <div className="card mt-6 space-y-3 p-5">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-base font-extrabold text-fairway-950">
+                    레슨 구성과 가격
+                  </h2>
+                  <span className="text-xs font-semibold text-fairway-500">
+                    {wonFrom(pro.price_from)}
+                  </span>
+                </div>
+                <div className="space-y-2.5">
+                  {pro.packages.map((p) => (
+                    <div
+                      key={p.id}
+                      className="rounded-xl border border-fairway-100 bg-cream/60 p-3.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-bold text-fairway-950">
+                          {p.title}
+                        </span>
+                        <span className="shrink-0 text-xs font-extrabold text-gold-800">
+                          {won(p.price)}
+                        </span>
+                      </div>
+                      <div className="mt-1 text-xs font-semibold text-fairway-500">
+                        {p.session_count}회 · 회당 {p.duration_minutes}분
+                      </div>
+                      {p.description && (
+                        <div className="mt-1 text-xs leading-relaxed text-fairway-600">
+                          {p.description}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {pro.availability.length > 0 && (
               <div className="mt-6">
                 <h3 className="mb-3 text-base font-extrabold text-fairway-950">
@@ -409,28 +475,34 @@ export default async function ProDetailPage({
           {/* 레슨 영상 · 경력 · 커리큘럼 */}
           {hasPortfolio && (
             <Section id="portfolio" title="레슨 영상 · 경력">
-              {featuredVideo && (
-                <div className="mb-7 rounded-2xl border border-fairway-100 bg-white p-4 shadow-sm sm:p-5">
-                  <YouTubeFacade
-                    youtubeId={featuredVideo.youtubeId}
-                    title={featuredVideo.title}
-                    eyebrow={featuredVideo.eyebrow}
-                  />
-                  <p className="mt-4 text-sm leading-relaxed text-fairway-700">
-                    {featuredVideo.summary}
-                  </p>
-                  <ul className="mt-3 space-y-1.5">
-                    {featuredVideo.highlights.map((point) => (
-                      <li
-                        key={point}
-                        className="flex items-start gap-2 text-xs font-semibold text-fairway-700 sm:text-sm"
-                      >
-                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-gold-500" />
-                        {point}
-                      </li>
-                    ))}
-                  </ul>
+              {pro.slug === "lee-hyun" ? (
+                <div className="mb-7">
+                  <ProVideoTabs />
                 </div>
+              ) : (
+                featuredVideo && (
+                  <div className="mb-7 rounded-2xl border border-sand-200 bg-white p-4 shadow-sm sm:p-5">
+                    <YouTubeFacade
+                      youtubeId={featuredVideo.youtubeId}
+                      title={featuredVideo.title}
+                      eyebrow={featuredVideo.eyebrow}
+                    />
+                    <p className="mt-4 text-sm leading-relaxed text-fairway-700">
+                      {featuredVideo.summary}
+                    </p>
+                    <ul className="mt-3 space-y-1.5">
+                      {featuredVideo.highlights.map((point) => (
+                        <li
+                          key={point}
+                          className="flex items-start gap-2 text-xs font-semibold text-fairway-700 sm:text-sm"
+                        >
+                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-gold-500" />
+                          {point}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )
               )}
 
               {pro.curriculum.length > 0 && (
@@ -719,44 +791,6 @@ export default async function ProDetailPage({
               <p className="text-center text-xs text-fairway-500">
                 회원가입 없이 바로 요청할 수 있어요
               </p>
-            </div>
-          )}
-
-          {pro.packages.length > 0 && (
-            <div className="card space-y-3 p-5">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-base font-extrabold text-fairway-950">
-                  레슨 구성 안내
-                </h2>
-                <span className="text-xs font-semibold text-fairway-500">
-                  {wonFrom(pro.price_from)}
-                </span>
-              </div>
-              <div className="space-y-2.5">
-                {pro.packages.map((p) => (
-                  <div
-                    key={p.id}
-                    className="rounded-xl border border-fairway-100 bg-cream/60 p-3.5"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-bold text-fairway-950">
-                        {p.title}
-                      </span>
-                      <span className="shrink-0 text-xs font-extrabold text-gold-800">
-                        {won(p.price)}
-                      </span>
-                    </div>
-                    <div className="mt-1 text-xs font-semibold text-fairway-500">
-                      {p.session_count}회 · 회당 {p.duration_minutes}분
-                    </div>
-                    {p.description && (
-                      <div className="mt-1 text-xs leading-relaxed text-fairway-600">
-                        {p.description}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
             </div>
           )}
         </aside>

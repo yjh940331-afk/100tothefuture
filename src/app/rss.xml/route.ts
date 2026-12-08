@@ -26,6 +26,13 @@ export async function GET() {
         "JTBC GOLF 레슨 스튜디오·골짤강 출연 이현 프로와 함께하는 100타 탈출, 드라이버 OB·슬라이스, 비거리 교정 1:1 레슨. 카톡·인스타 DM 바로 문의.",
       pubDate: now,
     },
+    {
+      title: "이현 프로 JTBC GOLF 무료 영상 처방전 10편 (누적 200만+ 조회)",
+      link: absoluteUrl("/lessons"),
+      description:
+        "62만 조회 임팩트 손목의 비밀, 61만 조회 그립 레슨, 20만 조회 헤드스피드, 드라이버 슬라이스·필드 실전까지 이현 프로 대표 레슨 영상 모음.",
+      pubDate: now,
+    },
     ...pros.map((pro) => ({
       title: `${pro.display_name} ${pro.region} 골프레슨 · ${pro.specialties.slice(0, 3).join(", ")}`,
       link: absoluteUrl(`/pros/${pro.slug}`),

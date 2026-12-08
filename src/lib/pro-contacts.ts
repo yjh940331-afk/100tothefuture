@@ -56,11 +56,14 @@ export function buildBreak100Message(params: {
   score?: string;
   struggle?: string;
   region?: string;
+  videoTitle?: string;
   extraNote?: string;
 }) {
-  const parts: string[] = [
-    `안녕하세요 ${params.proName}님! 100투더퓨처 보고 레슨 문의드립니다.`,
-  ];
+  const intro = params.videoTitle
+    ? `안녕하세요 ${params.proName}님! 100투더퓨처에서 '${params.videoTitle}' 영상 보고 레슨 문의드립니다.`
+    : `안녕하세요 ${params.proName}님! 100투더퓨처 보고 레슨 문의드립니다.`;
+
+  const parts: string[] = [intro];
 
   const details: string[] = [];
   if (params.score) details.push(`현재 실력: ${params.score}`);

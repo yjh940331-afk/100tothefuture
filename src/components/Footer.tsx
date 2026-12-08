@@ -23,6 +23,11 @@ export function Footer() {
               </Link>
             </li>
             <li>
+              <Link href="/lessons" className="hover:text-gold-300">
+                이현 프로 무료 영상 처방전
+              </Link>
+            </li>
+            <li>
               <Link href="/pros" className="hover:text-white">
                 검증 프로 찾기
               </Link>

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ExternalAppLink } from "@/components/ExternalAppLink";
 import Image from "next/image";
 import {
   getFeaturedInstructors,
@@ -10,7 +9,6 @@ import {
 } from "@/lib/data";
 import { getCurrentProfile } from "@/lib/auth";
 import { GOLF_INFO_CATEGORIES } from "@/lib/golf-info";
-import { getFeaturedVideoForSlug } from "@/lib/portfolio";
 import { getDirectContactForSlug } from "@/lib/pro-contacts";
 import { GOLF_IMAGES } from "@/lib/golf-images";
 import type { Instructor, ReviewSummary } from "@/lib/types";
@@ -18,34 +16,12 @@ import { DemoBanner } from "@/components/DemoBanner";
 import { InstructorCard } from "@/components/InstructorCard";
 import { GolfRookieQuiz } from "@/components/GolfRookieQuiz";
 import { ProAvatar } from "@/components/ProAvatar";
-import { YouTubeFacade } from "@/components/YouTubeFacade";
-import {
-  ProDirectContactCard,
-  InstagramIcon,
-} from "@/components/ProDirectContactCard";
+import { LeeHyunVideoSpotlight } from "@/components/LeeHyunVideoSpotlight";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const HERO_IMAGE = GOLF_IMAGES.hero.home;
 const CTA_IMAGE = GOLF_IMAGES.hero.cta;
-
-const LEE_HYUN_STRENGTHS = [
-  {
-    num: "01",
-    title: "어렵지 않은 쉬운 설명",
-    desc: "복잡한 스윙 이론 대신 연습장에서 바로 감을 잡을 수 있는 핵심 언어만 짚어드립니다.",
-  },
-  {
-    num: "02",
-    title: "내 몸에 맞는 자연스러운 스윙",
-    desc: "억지로 폼을 끼워 맞추지 않고 캐스팅·체중이동·순서처럼 100타를 막는 진짜 원인을 교정합니다.",
-  },
-  {
-    num: "03",
-    title: "부담 없이 편한 1:1 분위기",
-    desc: "초보나 백돌이도 눈치 보지 않고 질문할 수 있는 따뜻하고 편안한 레슨 스타일로 인기가 높습니다.",
-  },
-] as const;
 
 const VERIFICATION_STANDARDS = [
   {
@@ -78,7 +54,6 @@ export default async function HomePage() {
     getInstructorBySlug("lee-hyun"),
   ]);
 
-  const featuredVideo = getFeaturedVideoForSlug("lee-hyun");
   const leeHyunContact = getDirectContactForSlug("lee-hyun");
 
   const reviewGroups = await Promise.all(
@@ -184,10 +159,10 @@ export default async function HomePage() {
             <div className="mt-8 grid max-w-lg grid-cols-3 gap-4 border-t border-white/20 pt-5 sm:mt-10 sm:pt-6">
               <div>
                 <p className="text-[11px] font-semibold text-fairway-200">
-                  대표 검증 프로
+                  JTBC 레슨 영상
                 </p>
                 <p className="mt-1 text-sm font-extrabold text-white sm:text-base">
-                  JTBC GOLF 출연
+                  누적 200만+ 조회
                 </p>
               </div>
               <div>
@@ -277,79 +252,43 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 2. 대표 프로 이현 집중 소개 + JTBC 영상 + 10초 바로 문의 */}
+      {/* 2. 대표 프로 이현 집중 소개 + 고민별 JTBC 영상 탭 전환 + 문의 문구 자동 연동 */}
       {leeHyunPro && leeHyunContact && (
         <section
           id="lee-hyun-spotlight"
           className="scroll-mt-20 border-b border-sand-200 bg-cream py-14 sm:py-20"
         >
           <div className="container-page">
-            <div className="max-w-2xl">
-              <p className="eyebrow-club">Signature Pro · 대표 검증 프로</p>
-              <h2 className="mt-2 text-2xl font-black tracking-[-0.025em] text-fairway-950 sm:text-4xl">
-                백타 탈출, 왜 많은 골퍼들이
-                <br className="hidden sm:block" /> 이현 프로를 찾을까요?
-              </h2>
-              <p className="mt-3 text-base leading-relaxed text-fairway-600">
-                JTBC GOLF 방송에서 검증된 쉬운 설명력과 편안한 레슨 스타일을
-                영상으로 먼저 확인하고, 카톡이나 인스타 DM으로 부담 없이 말을
-                걸어보세요.
-              </p>
+            <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div className="max-w-2xl">
+                <p className="eyebrow-club">
+                  Signature Pro · JTBC GOLF 200만+ 누적 조회
+                </p>
+                <h2 className="mt-2 text-2xl font-black tracking-[-0.025em] text-fairway-950 sm:text-4xl">
+                  내 고민을 눌러 이현 프로의
+                  <br className="hidden sm:block" /> JTBC 처방 영상부터
+                  확인하세요
+                </h2>
+                <p className="mt-3 text-base leading-relaxed text-fairway-600">
+                  원하는 고민 탭을 선택하면 해당 처방 영상이 바로 재생되고, 옆
+                  문의 문구도 내 고민에 맞춰 자동으로 채워집니다.
+                </p>
+              </div>
+              <Link
+                href="/lessons"
+                className="btn-outline shrink-0 !min-h-10 text-xs sm:text-sm"
+              >
+                무료 영상 처방전 10편 보기 →
+              </Link>
             </div>
 
-            <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-10">
-              <div className="min-w-0 space-y-6">
-                {featuredVideo && (
-                  <div className="space-y-3">
-                    <YouTubeFacade
-                      youtubeId={featuredVideo.youtubeId}
-                      title={featuredVideo.title}
-                      eyebrow={featuredVideo.eyebrow}
-                    />
-                    <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-fairway-600">
-                      <span>
-                        드라이버 반스윙으로 손·헤드 순서를 잡는 실제 JTBC 골짤강
-                        레슨
-                      </span>
-                      <ExternalAppLink
-                        href="https://www.instagram.com/leehyun_golf/"
-                        className="inline-flex items-center gap-1 font-bold text-fairway-900 hover:text-gold-700 hover:underline"
-                      >
-                        <InstagramIcon className="h-3.5 w-3.5" />
-                        @leehyun_golf 보기
-                      </ExternalAppLink>
-                    </div>
-                  </div>
-                )}
-
-                <div className="divide-y divide-sand-200 rounded-2xl border border-sand-200 bg-white px-5 shadow-card">
-                  {LEE_HYUN_STRENGTHS.map((item) => (
-                    <div key={item.num} className="flex items-start gap-4 py-4">
-                      <span className="font-serif text-xl font-semibold italic leading-none text-gold-600">
-                        {item.num}
-                      </span>
-                      <div className="min-w-0">
-                        <h3 className="text-sm font-extrabold text-fairway-950 sm:text-base">
-                          {item.title}
-                        </h3>
-                        <p className="mt-1 text-sm leading-relaxed text-fairway-600">
-                          {item.desc}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="min-w-0 lg:sticky lg:top-24">
-                <ProDirectContactCard
-                  proId={leeHyunPro.id}
-                  contact={leeHyunContact}
-                  variant="spotlight"
-                  showProfileLink
-                />
-              </div>
-            </div>
+            <LeeHyunVideoSpotlight
+              proId={leeHyunPro.id}
+              contact={leeHyunContact}
+              initialCategory="impact"
+              showStrengths
+              showProfileLink
+            />
           </div>
         </section>
       )}

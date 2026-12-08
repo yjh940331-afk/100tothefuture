@@ -59,8 +59,11 @@ export default async function ProsPage({
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
-            <Link href="/request" className="btn-outline !min-h-10 text-xs sm:text-sm">
-              30초 맞춤 진단
+            <Link
+              href="/request"
+              className="btn-outline !min-h-10 text-xs sm:text-sm"
+            >
+              레슨 견적 요청
             </Link>
             <Link
               href="/pro/apply"

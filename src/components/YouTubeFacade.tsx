@@ -8,6 +8,8 @@ type YouTubeFacadeProps = {
   youtubeId: string;
   title: string;
   eyebrow?: string;
+  viewsLabel?: string;
+  duration?: string;
   className?: string;
 };
 
@@ -15,6 +17,8 @@ export function YouTubeFacade({
   youtubeId,
   title,
   eyebrow = "JTBC GOLF 공식 영상",
+  viewsLabel,
+  duration,
   className = "",
 }: YouTubeFacadeProps) {
   const [playing, setPlaying] = useState(false);
@@ -50,17 +54,30 @@ export function YouTubeFacade({
         src={thumbnail}
         alt={title}
         fill
-        sizes="(max-width: 1024px) 100vw, 560px"
+        sizes="(max-width: 1024px) 100vw, 580px"
         className="object-cover transition-transform duration-500 group-hover:scale-105"
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-fairway-950/90 via-fairway-950/35 to-fairway-950/20 transition-opacity duration-300 group-hover:via-fairway-950/25" />
+      <div className="absolute inset-0 bg-gradient-to-t from-fairway-950/90 via-fairway-950/30 to-fairway-950/20 transition-opacity duration-300 group-hover:via-fairway-950/20" />
 
-      <div className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-fairway-950/75 px-3 py-1 text-xs font-bold text-gold-200 backdrop-blur-md">
-        <span className="h-1.5 w-1.5 rounded-full bg-gold-400" aria-hidden />
-        {eyebrow}
+      <div className="absolute left-3.5 top-3.5 flex flex-wrap items-center gap-1.5 sm:left-4 sm:top-4">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-fairway-950/75 px-3 py-1 text-xs font-bold text-gold-200 backdrop-blur-md">
+          <span className="h-1.5 w-1.5 rounded-full bg-gold-300" aria-hidden />
+          {eyebrow}
+        </span>
+        {viewsLabel && (
+          <span className="rounded-full bg-gold-300 px-2.5 py-1 text-[11px] font-extrabold text-fairway-950 shadow-sm">
+            {viewsLabel}
+          </span>
+        )}
       </div>
 
-      <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-gold-400 text-fairway-950 shadow-[0_12px_32px_rgba(0,0,0,0.4)] transition-transform duration-300 group-hover:scale-110 group-hover:bg-gold-300">
+      {duration && (
+        <span className="absolute right-3.5 top-3.5 rounded-md bg-fairway-950/80 px-2 py-0.5 font-mono text-[11px] font-bold text-white backdrop-blur sm:right-4 sm:top-4">
+          {duration}
+        </span>
+      )}
+
+      <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-cream text-fairway-950 shadow-[0_12px_32px_rgba(0,0,0,0.45)] transition-transform duration-300 group-hover:scale-110 group-hover:bg-white">
         <svg
           viewBox="0 0 24 24"
           className="ml-1 h-7 w-7"
