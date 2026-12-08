@@ -9,6 +9,7 @@ import {
   type ProDirectContact,
 } from "@/lib/pro-contacts";
 import { formatUtmMemo, trackAdEvent } from "@/lib/analytics";
+import { openExternal } from "@/lib/open-external";
 
 type ProDirectContactCardProps = {
   proId: string;
@@ -86,7 +87,7 @@ export function ProDirectContactCard({
     );
     const targetUrl = contact.instagramDmUrl || contact.instagramUrl;
     if (targetUrl) {
-      window.open(targetUrl, "_blank", "noopener,noreferrer");
+      openExternal(targetUrl);
     }
   }
 
@@ -104,7 +105,7 @@ export function ProDirectContactCard({
           ? "문의 문구가 복사됐어요. 열리는 카카오톡 채팅방에 바로 붙여넣기 하세요!"
           : "카카오톡 상담창으로 이동합니다.",
       );
-      window.open(contact.kakaoUrl, "_blank", "noopener,noreferrer");
+      openExternal(contact.kakaoUrl);
       return;
     }
 

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ExternalAppLink } from "@/components/ExternalAppLink";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 import { getCurrentProfile } from "@/lib/auth";
@@ -124,14 +125,12 @@ export default async function MyPage() {
             : "정보 수정에서 카카오톡 알림 수신에 동의할 수 있어요."}
         </p>
         {KAKAO_CHANNEL_URL ? (
-          <a
+          <ExternalAppLink
             href={KAKAO_CHANNEL_URL}
-            target="_blank"
-            rel="noreferrer"
             className="btn-gold mt-3 inline-flex !min-h-9"
           >
             채널 추가
-          </a>
+          </ExternalAppLink>
         ) : (
           <Link
             href="/mypage/edit"

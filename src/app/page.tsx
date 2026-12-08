@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ExternalAppLink } from "@/components/ExternalAppLink";
 import Image from "next/image";
 import {
   getFeaturedInstructors,
@@ -310,15 +311,13 @@ export default async function HomePage() {
                         드라이버 반스윙으로 손·헤드 순서를 잡는 실제 JTBC 골짤강
                         레슨
                       </span>
-                      <a
+                      <ExternalAppLink
                         href="https://www.instagram.com/leehyun_golf/"
-                        target="_blank"
-                        rel="noreferrer"
                         className="inline-flex items-center gap-1 font-bold text-fairway-900 hover:text-gold-700 hover:underline"
                       >
                         <InstagramIcon className="h-3.5 w-3.5" />
                         @leehyun_golf 보기
-                      </a>
+                      </ExternalAppLink>
                     </div>
                   </div>
                 )}

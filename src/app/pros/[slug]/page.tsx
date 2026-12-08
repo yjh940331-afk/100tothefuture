@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { ExternalAppLink } from "@/components/ExternalAppLink";
 import { notFound } from "next/navigation";
 import { getInstructorBySlug, getReviews } from "@/lib/data";
 import { getFeaturedVideoForSlug, getPortfolioForSlug } from "@/lib/portfolio";
@@ -285,14 +286,12 @@ export default async function ProDetailPage({
 
             <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
               {directContact?.instagramUrl && (
-                <a
+                <ExternalAppLink
                   href={directContact.instagramUrl}
-                  target="_blank"
-                  rel="noreferrer"
                   className="btn-outline !min-h-10 !px-3.5 text-xs sm:text-sm"
                 >
                   <InstagramIcon />@{directContact.instagramHandle}
-                </a>
+                </ExternalAppLink>
               )}
               <FavoriteButton
                 instructorId={pro.id}
@@ -516,11 +515,9 @@ export default async function ProDetailPage({
                     {portfolio.map((item) => {
                       const imageMode = item.imageMode ?? "cover";
                       return (
-                        <a
+                        <ExternalAppLink
                           key={`${item.platform}-${item.title}`}
                           href={item.href}
-                          target="_blank"
-                          rel="noreferrer"
                           className={`group overflow-hidden rounded-2xl border border-fairway-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-fairway-200 hover:shadow-card ${
                             imageMode === "cover"
                               ? ""
@@ -579,7 +576,7 @@ export default async function ProDetailPage({
                               </div>
                             </>
                           )}
-                        </a>
+                        </ExternalAppLink>
                       );
                     })}
                   </div>

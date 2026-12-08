@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ExternalAppLink } from "@/components/ExternalAppLink";
 import { BrandLogo } from "@/components/BrandLogo";
 
 export function Footer() {
@@ -77,14 +78,12 @@ export function Footer() {
               </a>
             </li>
             <li>
-              <a
+              <ExternalAppLink
                 href="https://www.instagram.com/leehyun_golf/"
-                target="_blank"
-                rel="noreferrer"
                 className="hover:text-gold-300"
               >
                 이현 프로 Instagram @leehyun_golf
-              </a>
+              </ExternalAppLink>
             </li>
             <li className="text-xs leading-relaxed text-fairway-400">
               100투더퓨처는 골퍼와 검증된 레슨 프로를 연결하는 플랫폼입니다.

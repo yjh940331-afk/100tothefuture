@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { ExternalAppLink } from "@/components/ExternalAppLink";
 import { notFound } from "next/navigation";
 import { getInstructorBySlug } from "@/lib/data";
 import { getCurrentProfile } from "@/lib/auth";
@@ -119,15 +120,13 @@ export default async function BookingPage({
               </p>
               <div className="mt-4 flex flex-col gap-2">
                 {directContact.instagramDmUrl && (
-                  <a
+                  <ExternalAppLink
                     href={directContact.instagramDmUrl}
-                    target="_blank"
-                    rel="noreferrer"
                     className="btn-primary w-full !min-h-10 text-xs"
                   >
                     <InstagramIcon />
                     인스타 DM 바로 보내기 (@{directContact.instagramHandle})
-                  </a>
+                  </ExternalAppLink>
                 )}
                 <Link
                   href={`/pros/${pro.slug}#direct-contact`}
