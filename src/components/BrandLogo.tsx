@@ -9,20 +9,20 @@ type BrandLogoProps = {
 
 const toneClass = {
   dark: {
-    mark: "bg-fairway-950 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]",
+    mark: "bg-fairway-950 ring-1 ring-fairway-950/10",
     title: "text-fairway-950",
-    subtitle: "text-fairway-500",
-    fairway: "#d4a94e",
-    pin: "#ffffff",
-    ground: "rgba(255,255,255,0.34)",
+    subtitle: "text-gold-700",
+    arc: "#d8bd82",
+    pin: "#f7f4ed",
+    ground: "rgba(247,244,237,0.32)",
   },
   light: {
-    mark: "bg-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.24)]",
+    mark: "bg-cream ring-1 ring-white/20",
     title: "text-white",
-    subtitle: "text-fairway-300",
-    fairway: "#d4a94e",
-    pin: "#0c1e15",
-    ground: "rgba(12,30,21,0.2)",
+    subtitle: "text-gold-300",
+    arc: "#b58d42",
+    pin: "#0d1f16",
+    ground: "rgba(13,31,22,0.22)",
   },
 };
 
@@ -37,47 +37,57 @@ export function BrandLogo({
   return (
     <span className={`inline-flex min-w-0 items-center gap-2.5 ${className}`}>
       <span
-        className={`relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg ${styles.mark}`}
+        className={`relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl ${styles.mark}`}
       >
         <svg viewBox="0 0 40 40" className="h-9 w-9" fill="none" aria-hidden>
+          <rect
+            x="3.5"
+            y="3.5"
+            width="33"
+            height="33"
+            rx="8.5"
+            stroke={styles.arc}
+            strokeOpacity="0.28"
+            strokeWidth="1"
+          />
           <path
-            d="M7.5 27.2c5.2-9 15.1-15.6 25.4-16.4"
-            stroke={styles.fairway}
-            strokeWidth="3.2"
+            d="M10.5 27.5c4.6-7.6 11.4-13.2 19-15"
+            stroke={styles.arc}
+            strokeWidth="1.8"
             strokeLinecap="round"
           />
           <path
-            d="M10 31.5c4.8-1.7 11.7-2.2 20-1.2"
+            d="M11 30.2c5.4-1.3 12.2-1.5 18.5-0.6"
             stroke={styles.ground}
-            strokeWidth="2.4"
+            strokeWidth="1.5"
             strokeLinecap="round"
           />
           <path
-            d="M26.4 10.4v17.4"
+            d="M25.5 10.5v18.2"
             stroke={styles.pin}
-            strokeWidth="2.4"
+            strokeWidth="1.6"
             strokeLinecap="round"
           />
           <path
-            d="M27.7 10.2h7.3l-2.2 3.2 2.2 3.3h-7.3z"
-            fill={styles.fairway}
+            d="M26.5 10.7l6.2 2.4-6.2 2.5v-4.9z"
+            fill={styles.arc}
           />
-          <circle cx="10.5" cy="27.4" r="2.3" fill={styles.pin} />
+          <circle cx="11.5" cy="27.4" r="1.8" fill={styles.pin} />
         </svg>
       </span>
 
       {!iconOnly && (
         <span className="min-w-0 leading-none">
           <span
-            className={`block truncate text-[15px] font-black ${styles.title}`}
+            className={`block truncate text-[15px] font-black tracking-[-0.02em] ${styles.title}`}
           >
             {SITE_NAME}
           </span>
           {!compact && (
             <span
-              className={`mt-1 block truncate text-[10px] font-semibold ${styles.subtitle} max-[380px]:hidden`}
+              className={`mt-1 block truncate font-serif text-[10px] font-semibold uppercase tracking-[0.14em] ${styles.subtitle} max-[380px]:hidden`}
             >
-              레슨 매칭 플랫폼
+              Break 100 Club
             </span>
           )}
         </span>

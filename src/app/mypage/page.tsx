@@ -6,6 +6,7 @@ import { getCurrentProfile } from "@/lib/auth";
 import { getSupabaseServer } from "@/lib/supabase-server";
 import { ClaimBookingsButton } from "@/components/ClaimBookingsButton";
 import { LogoutButton } from "@/components/LogoutButton";
+import { ProAvatar } from "@/components/ProAvatar";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -197,19 +198,17 @@ export default async function MyPage() {
               <Link
                 key={f.instructor_id}
                 href={`/pros/${f.instructors?.slug}`}
-                className="card flex items-center gap-3 p-3 hover:border-fairway-200"
+                className="card flex items-center gap-3 p-3.5 hover:border-fairway-300"
               >
-                <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-fairway-100">
-                  {f.instructors?.profile_image && (
-                    <Image
-                      src={f.instructors.profile_image}
-                      alt=""
-                      fill
-                      sizes="48px"
-                      className="object-cover"
-                    />
-                  )}
-                </div>
+                {f.instructors?.profile_image ? (
+                  <ProAvatar
+                    src={f.instructors.profile_image}
+                    alt={f.instructors?.display_name ?? "프로"}
+                    size="sm"
+                  />
+                ) : (
+                  <div className="h-12 w-12 shrink-0 rounded-full bg-fairway-100" />
+                )}
                 <div className="min-w-0">
                   <div className="truncate text-sm font-bold text-fairway-900">
                     {f.instructors?.display_name}

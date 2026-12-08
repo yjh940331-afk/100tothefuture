@@ -178,7 +178,7 @@ export function ProDirectContactCard({
   return (
     <>
       <div
-        className={`rounded-2xl border border-fairway-100 bg-white shadow-card ${
+        className={`rounded-2xl border border-sand-200 bg-white shadow-card ${
           isSidebar ? "p-5" : "p-5 sm:p-6"
         }`}
       >
@@ -256,7 +256,7 @@ export function ProDirectContactCard({
         </div>
 
         {/* 자동 생성 메시지 미리보기 */}
-        <div className="mt-4 rounded-xl border border-fairway-100 bg-cream p-3.5">
+        <div className="mt-4 rounded-xl border border-sand-200 bg-cream p-3.5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-bold text-fairway-500">
               자동 완성된 문의 문구 (버튼 누르면 자동 복사)

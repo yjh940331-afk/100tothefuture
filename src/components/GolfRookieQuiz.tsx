@@ -23,13 +23,14 @@ type ResultTier = {
   tease: string;
   cta: string;
   goalKey: string;
-  tone: string;
 };
 
 type GolfRookieQuizProps = {
   sharePath?: string;
   showStandaloneLink?: boolean;
 };
+
+const OPTION_LETTERS = ["A", "B", "C", "D"] as const;
 
 const QUESTIONS: QuizQuestion[] = [
   {
@@ -194,52 +195,47 @@ const RESULT_TIERS: ResultTier[] = [
   {
     min: 92,
     title: "싱글 냄새 나는 고수",
-    badge: "초보 놀리는 쪽",
-    headline: "100점 만점에 거의 프로 지망생",
+    badge: "90점대 · 상급 매너",
+    headline: "룰과 스코어 관리 감각이 이미 안정권이에요",
     tease: "초보라고 말하면 동반자가 믿지 않습니다.",
     cta: "비거리·디테일 원포인트 받기",
     goalKey: "비거리",
-    tone: "bg-fairway-900 text-white",
   },
   {
     min: 80,
-    title: "잘 치는 척이 아니라 진짜 잘함",
-    badge: "80점대 실력자",
-    headline: "룰, 매너, 연습 포인트가 꽤 탄탄해요",
-    tease: "친구들 앞에서 오늘은 살짝 자랑해도 됩니다.",
+    title: "기본기 탄탄한 보기 플레이어",
+    badge: "80점대 · 실전형",
+    headline: "룰·매너·연습 포인트가 고르게 잘 잡혀 있어요",
+    tease: "약점 1~2가지만 다듬으면 바로 앞자리가 바뀝니다.",
     cta: "약점만 골라 1:1 레슨 받기",
     goalKey: "드라이버",
-    tone: "bg-fairway-700 text-white",
   },
   {
     min: 60,
-    title: "골린이 졸업반",
-    badge: "초보 탈출 직전",
-    headline: "초보 티는 나지만 이미 방향은 잡혔어요",
-    tease: "놀림은 받지만 반박할 근거도 조금 있습니다.",
+    title: "골린이 졸업 직전반",
+    badge: "60점대 · 백타 탈출 코앞",
+    headline: "방향은 이미 잡혔고, 실전 루틴만 정리하면 빨라요",
+    tease: "OB와 뒤땅 2~3개만 줄여도 바로 90대 진입입니다.",
     cta: "100타 탈출 루틴 만들기",
     goalKey: "100타 탈출",
-    tone: "bg-gold-400 text-fairway-950",
   },
   {
     min: 40,
-    title: "귀여운 초보",
-    badge: "필드 보호 관찰",
-    headline: "기본 매너와 상황 판단부터 잡으면 빨라요",
-    tease: "카트에서 제일 많이 이름 불릴 가능성이 높습니다.",
+    title: "성장 잠재력 가득한 초보",
+    badge: "40점대 · 기초 점검 추천",
+    headline: "지금 기본 순서만 잡으면 가장 빠르게 느는 구간이에요",
+    tease: "혼자 헤매기 전에 1회 진단으로 방향부터 잡으면 편합니다.",
     cta: "100타 탈출 기초부터 잡기",
     goalKey: "100타 탈출",
-    tone: "bg-gold-200 text-fairway-950",
   },
   {
     min: 0,
-    title: "찐 골린이 인증",
-    badge: "오늘부터 1일",
-    headline: "아직은 스윙보다 생존 매너가 먼저예요",
-    tease: "친구들이 놀리기 전에 먼저 공유하면 선제공격입니다.",
+    title: "오늘부터 시작하는 찐 골린이",
+    badge: "입문 단계 · 첫 라운드 준비",
+    headline: "스윙보다 편안한 기본기와 필드 생존 매너부터!",
+    tease: "친구들에게 점수 공유하고 같이 레슨 시작해보세요.",
     cta: "입문 전용 1:1 레슨 찾기",
     goalKey: "입문",
-    tone: "bg-white text-fairway-950",
   },
 ];
 
@@ -253,6 +249,7 @@ export function GolfRookieQuiz({
   const [active, setActive] = useState(0);
   const [showResult, setShowResult] = useState(false);
   const [status, setStatus] = useState("");
+
   const answeredCount = selected.filter((item) => item !== null).length;
   const isComplete = answeredCount === QUESTIONS.length;
   const isResultVisible = showResult && isComplete;
@@ -260,7 +257,7 @@ export function GolfRookieQuiz({
   const activeAnswer = selected[active];
   const score = useMemo(() => calculateScore(selected), [selected]);
   const tier = resultTierFor(score);
-  const progress = Math.round((answeredCount / QUESTIONS.length) * 100);
+  const progress = Math.round(((active + 1) / QUESTIONS.length) * 100);
 
   function chooseAnswer(answerIndex: number) {
     setSelected((current) =>
@@ -282,7 +279,6 @@ export function GolfRookieQuiz({
       setStatus("");
       return;
     }
-
     move(1);
   }
 
@@ -295,7 +291,6 @@ export function GolfRookieQuiz({
 
   async function shareText() {
     const payload = buildSharePayload(score, tier, sharePath);
-
     if (navigator.share) {
       try {
         await navigator.share(payload);
@@ -308,7 +303,6 @@ export function GolfRookieQuiz({
         }
       }
     }
-
     await copyToClipboard(`${payload.text}\n${payload.url}`);
   }
 
@@ -327,15 +321,13 @@ export function GolfRookieQuiz({
         setStatus("결과 문구를 복사했어요.");
         return;
       }
-
-      setStatus("브라우저가 복사를 막았어요. 공유 멘트를 길게 눌러주세요.");
+      setStatus("브라우저가 복사를 막았어요. 문구를 직접 복사해주세요.");
     }
   }
 
   async function shareImage() {
     try {
       const file = await createResultImage(score, tier);
-
       if (navigator.canShare?.({ files: [file] }) && navigator.share) {
         await navigator.share({
           title: "골린이 판독기 결과",
@@ -345,7 +337,6 @@ export function GolfRookieQuiz({
         setStatus("결과 이미지를 공유했어요.");
         return;
       }
-
       const url = URL.createObjectURL(file);
       const link = document.createElement("a");
       link.href = url;
@@ -354,7 +345,7 @@ export function GolfRookieQuiz({
       link.click();
       link.remove();
       URL.revokeObjectURL(url);
-      setStatus("결과 이미지를 저장했어요.");
+      setStatus("스코어카드 결과 이미지를 저장했어요.");
     } catch {
       setStatus("이미지 생성이 잠깐 막혔어요. 문구 공유를 사용해주세요.");
     }
@@ -363,203 +354,199 @@ export function GolfRookieQuiz({
   return (
     <section
       data-testid="golf-rookie-quiz"
-      className="border-y border-fairway-100 bg-cream"
+      className="border-b border-sand-200 bg-cream py-14 sm:py-20"
     >
-      <div className="container-page py-4 sm:py-7">
-        <div className="overflow-hidden rounded-lg border border-fairway-100 bg-white shadow-card lg:grid lg:grid-cols-[300px_minmax(0,1fr)]">
-          <div className="bg-fairway-950 p-3 text-white sm:p-5">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="rounded-full bg-gold-300 px-2 py-0.5 text-[10px] font-black uppercase text-fairway-950">
-                Share Quiz
-              </span>
-              <span className="rounded-full border border-white/15 px-2 py-0.5 text-[10px] font-black text-fairway-100">
-                6문항
-              </span>
-            </div>
-            <h2 className="mt-2 text-base font-black leading-tight sm:text-xl">
-              골린이 판독기
+      <div className="container-page">
+        <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="eyebrow-club">Golf Level Check · 6 Questions</p>
+            <h2 className="mt-1.5 text-2xl font-black tracking-[-0.025em] text-fairway-950 sm:text-3xl">
+              골린이 판독기 — 내 골프 센스는 몇 점?
             </h2>
-            <p className="mt-1 max-w-xl text-[12px] leading-5 text-fairway-100">
-              친구 점수 내고 바로 공유하기.
+            <p className="mt-1.5 text-sm text-fairway-600 sm:text-base">
+              가볍게 6문항만 체크하고 친구들과 점수를 비교해보세요.
             </p>
-            {showStandaloneLink && (
-              <Link
-                href="/quiz"
-                className="mt-2 inline-flex items-center gap-1 text-[11px] font-black text-gold-200 hover:underline"
-              >
-                퀴즈 페이지만 보기
-                <ArrowRightIcon />
-              </Link>
-            )}
-            <div className="mt-2 grid grid-cols-3 gap-1.5 lg:grid-cols-1">
-              <QuizStat label="90+" value="고수" />
-              <QuizStat label="80+" value="자랑" />
-              <QuizStat label="60+" value="졸업반" />
-            </div>
           </div>
+          {showStandaloneLink && (
+            <Link
+              href="/quiz"
+              className="shrink-0 text-sm font-bold text-fairway-800 hover:text-gold-700 hover:underline"
+            >
+              단독 페이지로 공유하기 →
+            </Link>
+          )}
+        </div>
 
+        <div className="overflow-hidden rounded-3xl border border-sand-200 bg-white shadow-card">
           {!isResultVisible ? (
-            <div className="p-3 sm:p-4">
+            <div className="p-5 sm:p-8">
               <div className="flex items-center justify-between gap-3">
-                <span className="rounded-full bg-fairway-50 px-2.5 py-1 text-[11px] font-black text-fairway-800">
-                  {active + 1}/{QUESTIONS.length}
+                <span className="font-serif text-base font-semibold italic text-gold-700">
+                  Question 0{active + 1} / 0{QUESTIONS.length}
                 </span>
-                <span className="text-[11px] font-bold text-fairway-500">
-                  {progress}% 완료
+                <span className="text-xs font-bold text-fairway-500">
+                  {answeredCount} / {QUESTIONS.length} 응답 완료
                 </span>
               </div>
-              <div className="mt-2 h-1 overflow-hidden rounded-full bg-fairway-100">
+
+              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-sand-100">
                 <div
                   className="h-full rounded-full bg-gold-400 transition-all duration-300"
                   style={{ width: `${progress}%` }}
                 />
               </div>
 
-              <h3 className="mt-2.5 text-[15px] font-black leading-tight text-fairway-950 sm:text-lg">
+              <h3 className="mt-6 text-xl font-black leading-snug text-fairway-950 sm:text-2xl">
                 {activeQuestion.prompt}
               </h3>
-              <div className="mt-2.5 grid grid-cols-2 gap-1.5">
+
+              <div className="mt-6 grid gap-3 sm:grid-cols-2">
                 {activeQuestion.answers.map((answer, answerIndex) => {
                   const picked = activeAnswer === answerIndex;
-
                   return (
                     <button
                       key={answer.label}
                       type="button"
                       onClick={() => chooseAnswer(answerIndex)}
                       aria-pressed={picked}
-                      className={`min-h-[50px] rounded-md border px-2 py-1.5 text-left transition sm:px-2.5 sm:py-2 ${
+                      className={`group flex min-h-[68px] cursor-pointer items-start gap-3.5 rounded-2xl border p-4 text-left transition-all duration-200 ${
                         picked
-                          ? "border-fairway-700 bg-fairway-900 text-white shadow-card"
-                          : "border-fairway-100 bg-white text-fairway-900 hover:border-fairway-300 hover:bg-fairway-50"
+                          ? "border-fairway-900 bg-fairway-950 text-white shadow-sm"
+                          : "border-sand-200 bg-cream/40 text-fairway-950 hover:border-fairway-400 hover:bg-white"
                       }`}
                     >
-                      <span className="line-clamp-2 text-[11px] font-black leading-4 sm:line-clamp-1 sm:text-[13px] sm:leading-5">
-                        {answer.label}
-                      </span>
                       <span
-                        className={`hidden text-[10px] leading-4 sm:line-clamp-1 ${
-                          picked ? "text-fairway-100" : "text-fairway-500"
+                        className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg font-serif text-sm font-bold ${
+                          picked
+                            ? "bg-gold-300 text-fairway-950"
+                            : "border border-sand-300 bg-white text-gold-700"
                         }`}
                       >
-                        {answer.note}
+                        {OPTION_LETTERS[answerIndex]}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-extrabold leading-snug sm:text-[15px]">
+                          {answer.label}
+                        </span>
+                        <span
+                          className={`mt-1 block text-xs leading-relaxed ${
+                            picked ? "text-fairway-200" : "text-fairway-500"
+                          }`}
+                        >
+                          {answer.note}
+                        </span>
                       </span>
                     </button>
                   );
                 })}
               </div>
 
-              <div className="mt-3 flex items-center justify-between gap-2">
+              <div className="mt-6 flex items-center justify-between gap-3 border-t border-sand-200 pt-5">
                 <button
                   type="button"
                   onClick={() => move(-1)}
                   disabled={active === 0}
-                  className="btn-outline min-h-9 min-w-[86px] py-1.5 disabled:opacity-40"
+                  className="btn-outline !min-h-10 !px-4"
                 >
-                  <ArrowLeftIcon />
-                  이전
+                  ← 이전
                 </button>
                 <button
                   type="button"
                   onClick={continueQuiz}
                   disabled={activeAnswer === null}
-                  className="btn-primary min-h-9 min-w-[98px] py-1.5 disabled:opacity-40"
+                  className="btn-primary !min-h-10 !px-6"
                 >
-                  {active === QUESTIONS.length - 1 ? "결과 보기" : "다음"}
-                  <ArrowRightIcon />
+                  {active === QUESTIONS.length - 1 ? "결과 확인하기" : "다음 →"}
                 </button>
               </div>
             </div>
           ) : (
-            <div className="grid gap-0 lg:grid-cols-[0.82fr_1.18fr]">
-              <div className={`p-4 sm:p-5 ${tier.tone}`}>
-                <p className="text-[12px] font-black opacity-80">
-                  골린이 판독 결과
-                </p>
-                <div className="mt-2 flex items-end justify-between gap-3">
-                  <div className="flex items-end gap-2">
-                    <span className="text-5xl font-black leading-none sm:text-6xl">
+            <div className="grid lg:grid-cols-[0.9fr_1.1fr]">
+              {/* 스코어카드 스타일 결과 패널 */}
+              <div className="flex flex-col justify-between bg-fairway-950 p-6 text-white sm:p-8">
+                <div>
+                  <span className="inline-flex rounded-full border border-gold-300/40 bg-white/10 px-3 py-1 text-xs font-bold text-gold-200">
+                    {tier.badge}
+                  </span>
+                  <div className="mt-5 flex items-baseline gap-2">
+                    <span className="font-serif text-6xl font-bold leading-none text-gold-200 sm:text-7xl">
                       {score}
                     </span>
-                    <span className="pb-1 text-lg font-black">점</span>
+                    <span className="font-serif text-2xl text-fairway-300">
+                      / 100
+                    </span>
                   </div>
-                  <ResultMascot score={score} />
+                  <h3 className="mt-4 text-2xl font-black leading-tight text-white">
+                    {tier.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-fairway-200">
+                    {tier.headline}
+                  </p>
                 </div>
-                <p className="mt-2 inline-flex rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-black ring-1 ring-current/10">
-                  {tier.badge}
-                </p>
-                <h3 className="mt-3 text-lg font-black leading-tight sm:text-xl">
-                  {tier.title}
-                </h3>
-                <p className="mt-1 text-[12px] leading-5 opacity-85 sm:text-[13px]">
-                  {tier.headline}
+
+                <p className="mt-6 border-t border-white/15 pt-4 text-xs leading-relaxed text-gold-200/90">
+                  {tier.tease}
                 </p>
               </div>
 
-              <div className="p-3 sm:p-4">
-                <p className="text-[12px] font-black text-gold-700">
-                  공유 멘트
-                </p>
-                <p className="mt-1 text-base font-black leading-tight text-fairway-950 sm:text-lg">
-                  {tier.tease}
-                </p>
-                <div className="mt-3 select-text rounded-lg border border-fairway-100 bg-cream p-2.5">
-                  <p className="text-[12px] font-bold leading-5 text-fairway-800 sm:text-[13px]">
-                    나는 골린이 판독기 {score}점, {tier.title}.
+              <div className="p-6 sm:p-8">
+                <p className="eyebrow-club">Share Scorecard</p>
+                <div className="mt-3 select-text rounded-2xl border border-sand-200 bg-cream p-4">
+                  <p className="text-sm font-bold leading-relaxed text-fairway-900">
+                    나는 100투더퓨처 골린이 판독기 {score}점 — “{tier.title}”.
                     <br />
-                    너도 해보고 나한테 스코어카드 제출해.
+                    너도 해보고 나한테 스코어카드 제출해!
                   </p>
                 </div>
-                <div className="mt-3 grid gap-1.5 sm:grid-cols-2">
+
+                <div className="mt-4 grid grid-cols-2 gap-2.5">
                   <button
                     type="button"
                     onClick={shareText}
-                    className="btn-primary min-h-9 py-1.5"
+                    className="btn-primary !min-h-10 text-xs sm:text-sm"
                   >
-                    <ShareIcon />
-                    카톡·인스타 공유
+                    결과 공유하기
                   </button>
                   <button
                     type="button"
                     onClick={shareImage}
-                    className="btn-gold min-h-9 py-1.5"
+                    className="btn-gold !min-h-10 text-xs sm:text-sm"
                   >
-                    <ImageIcon />
-                    이미지로 공유
+                    스코어카드 저장
                   </button>
                   <button
                     type="button"
                     onClick={copyResult}
-                    className="btn-outline min-h-9 py-1.5"
+                    className="btn-outline !min-h-10 text-xs sm:text-sm"
                   >
-                    <CopyIcon />
                     문구 복사
                   </button>
                   <button
                     type="button"
                     onClick={reset}
-                    className="btn-outline min-h-9 py-1.5"
+                    className="btn-outline !min-h-10 text-xs sm:text-sm"
                   >
-                    <RefreshIcon />
-                    다시 하기
+                    다시 테스트
                   </button>
                 </div>
-                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+
+                <div className="mt-5 grid gap-2.5 border-t border-sand-200 pt-5 sm:grid-cols-2">
                   <Link
                     href="/pros/lee-hyun#direct-contact"
-                    className="btn-kakao !min-h-10 !px-3 text-xs sm:text-sm"
+                    className="btn-primary !min-h-11 text-xs sm:text-sm"
                   >
                     이현 프로에게 바로 상담
                   </Link>
                   <Link
                     href={`/request?goal=${encodeURIComponent(tier.goalKey)}`}
-                    className="flex min-h-10 items-center justify-center rounded-xl bg-fairway-50 px-3 py-2 text-xs font-extrabold text-fairway-800 transition hover:bg-fairway-100 sm:text-sm"
+                    className="btn-outline !min-h-11 text-xs sm:text-sm"
                   >
                     {tier.cta} →
                   </Link>
                 </div>
+
                 {status && (
-                  <p className="mt-3 text-[12px] font-bold text-fairway-500">
+                  <p className="mt-3 text-xs font-bold text-fairway-600">
                     {status}
                   </p>
                 )}
@@ -578,12 +565,10 @@ function emptyAnswers() {
 
 function calculateScore(selected: (number | null)[]): number {
   let total = 0;
-
   selected.forEach((answerIndex, questionIndex) => {
     if (answerIndex === null) return;
     total += QUESTIONS[questionIndex].answers[answerIndex].points;
   });
-
   return total;
 }
 
@@ -598,8 +583,8 @@ function buildSharePayload(score: number, tier: ResultTier, sharePath: string) {
       : new URL(sharePath, window.location.origin).toString();
 
   return {
-    title: "골린이 판독기 결과",
-    text: `나는 골린이 판독기 ${score}점, ${tier.title}. ${tier.tease} 너도 해보고 나한테 스코어카드 제출해.`,
+    title: "100투더퓨처 골린이 판독기 결과",
+    text: `나는 골린이 판독기 ${score}점, ${tier.title}. ${tier.tease} 너도 해보고 스코어카드 제출해!`,
     url,
   };
 }
@@ -613,7 +598,6 @@ function fallbackCopy(text: string) {
   textarea.style.top = "0";
   document.body.appendChild(textarea);
   textarea.select();
-
   try {
     return document.execCommand("copy");
   } catch {
@@ -630,59 +614,59 @@ async function createResultImage(score: number, tier: ResultTier) {
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d");
-
   if (!ctx) throw new Error("Canvas context is unavailable");
 
-  ctx.fillStyle = "#faf8f3";
+  ctx.fillStyle = "#f7f4ed";
   ctx.fillRect(0, 0, width, height);
-  ctx.fillStyle = "#0c1e15";
-  ctx.fillRect(0, 0, width, 260);
-  ctx.fillStyle = "#d4a94e";
-  ctx.fillRect(0, 252, width, 12);
+  ctx.fillStyle = "#0d1f16";
+  ctx.fillRect(0, 0, width, 280);
+  ctx.fillStyle = "#c7a35a";
+  ctx.fillRect(0, 272, width, 8);
+
+  ctx.fillStyle = "#d8bd82";
+  ctx.font = "italic 600 32px Georgia, serif";
+  ctx.fillText("100 to the Future · Break 100 Club", 72, 108);
   ctx.fillStyle = "#ffffff";
-  ctx.font = "900 46px Pretendard, sans-serif";
-  ctx.fillText("100 to the future", 72, 112);
-  ctx.font = "800 32px Pretendard, sans-serif";
-  ctx.fillStyle = "#dfbf72";
-  ctx.fillText("골린이 판독기", 72, 168);
+  ctx.font = "900 54px Pretendard, sans-serif";
+  ctx.fillText("골린이 판독기 스코어카드", 72, 186);
 
   ctx.fillStyle = "#ffffff";
-  roundRect(ctx, 72, 332, 936, 780, 28);
+  roundRect(ctx, 72, 340, 936, 760, 32);
   ctx.fill();
-  ctx.strokeStyle = "#dcecdf";
+  ctx.strokeStyle = "#e6dfd0";
   ctx.lineWidth = 3;
   ctx.stroke();
 
-  ctx.fillStyle = "#183526";
-  ctx.font = "900 150px Pretendard, sans-serif";
-  ctx.fillText(String(score), 96, 518);
-  ctx.font = "900 52px Pretendard, sans-serif";
-  ctx.fillText("점", 322, 512);
-  drawCanvasMascot(ctx, 725, 416, 1.15, mascotLabelFor(score));
+  ctx.fillStyle = "#142c20";
+  ctx.font = "700 180px Georgia, serif";
+  ctx.fillText(String(score), 112, 540);
+  ctx.fillStyle = "#997233";
+  ctx.font = "600 56px Georgia, serif";
+  ctx.fillText("/ 100", 340, 534);
 
-  ctx.fillStyle = "#d4a94e";
-  roundRect(ctx, 96, 568, 330, 58, 29);
+  ctx.fillStyle = "#f4ecd9";
+  roundRect(ctx, 112, 595, 420, 62, 31);
   ctx.fill();
-  ctx.fillStyle = "#0c1e15";
-  ctx.font = "900 28px Pretendard, sans-serif";
-  ctx.fillText(tier.badge, 126, 606);
+  ctx.fillStyle = "#674925";
+  ctx.font = "800 28px Pretendard, sans-serif";
+  ctx.fillText(tier.badge, 144, 636);
 
-  ctx.fillStyle = "#0c1e15";
+  ctx.fillStyle = "#0d1f16";
   ctx.font = "900 58px Pretendard, sans-serif";
-  wrapText(ctx, tier.title, 96, 720, 828, 70);
-  ctx.fillStyle = "#2a6540";
+  wrapText(ctx, tier.title, 112, 748, 840, 74);
+  ctx.fillStyle = "#28573b";
   ctx.font = "700 34px Pretendard, sans-serif";
-  wrapText(ctx, tier.headline, 96, 900, 828, 48);
-  ctx.fillStyle = "#784b2e";
-  ctx.font = "800 32px Pretendard, sans-serif";
-  wrapText(ctx, tier.tease, 96, 1012, 828, 44);
+  wrapText(ctx, tier.headline, 112, 896, 840, 50);
+  ctx.fillStyle = "#7d5929";
+  ctx.font = "700 30px Pretendard, sans-serif";
+  wrapText(ctx, tier.tease, 112, 1004, 840, 44);
 
-  ctx.fillStyle = "#183526";
-  roundRect(ctx, 72, 1174, 936, 92, 22);
+  ctx.fillStyle = "#0d1f16";
+  roundRect(ctx, 72, 1166, 936, 98, 24);
   ctx.fill();
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = "#f7f4ed";
   ctx.font = "800 30px Pretendard, sans-serif";
-  ctx.fillText("너도 해보고 스코어카드 제출해", 112, 1232);
+  ctx.fillText("100tothefuture.com · 너도 해보고 점수 공유해!", 112, 1226);
 
   const blob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((created) => {
@@ -691,7 +675,7 @@ async function createResultImage(score: number, tier: ResultTier) {
     }, "image/png");
   });
 
-  return new File([blob], `golf-rookie-score-${score}.png`, {
+  return new File([blob], `100tothefuture-score-${score}.png`, {
     type: "image/png",
   });
 }
@@ -717,7 +701,6 @@ function wrapText(
     } else {
       line = testLine;
     }
-
     if (index === words.length - 1) {
       ctx.fillText(line, x, y + offsetY);
     }
@@ -743,264 +726,4 @@ function roundRect(
   ctx.lineTo(x, y + radius);
   ctx.quadraticCurveTo(x, y, x + radius, y);
   ctx.closePath();
-}
-
-function QuizStat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-lg border border-fairway-200 bg-white/80 px-3 py-2 shadow-sm">
-      <p className="text-[11px] font-black text-gold-700">{label}</p>
-      <p className="mt-0.5 truncate text-[12px] font-black text-fairway-900">
-        {value}
-      </p>
-    </div>
-  );
-}
-
-function ResultMascot({ score }: { score: number }) {
-  const label = mascotLabelFor(score);
-
-  return (
-    <svg
-      viewBox="0 0 128 118"
-      className="h-20 w-24 shrink-0 drop-shadow-[0_8px_16px_rgba(12,30,21,0.18)] sm:h-24 sm:w-28"
-      aria-hidden
-    >
-      <path
-        d="M68 14h41c8 0 14 6 14 14v20c0 8-6 14-14 14H88l-13 13v-13h-7c-8 0-14-6-14-14V28c0-8 6-14 14-14z"
-        fill="#fff8e8"
-        stroke="#d4a94e"
-        strokeWidth="3"
-      />
-      <text
-        x="89"
-        y="43"
-        textAnchor="middle"
-        fontSize="14"
-        fontWeight="900"
-        fill="#183526"
-      >
-        {label}
-      </text>
-      <path
-        d="M33 24c-8 8-11 19-9 32 3 19 19 34 39 34s36-15 39-34c2-13-1-24-9-32-11 6-21 9-30 9s-19-3-30-9z"
-        fill="#fffaf0"
-        stroke="#183526"
-        strokeWidth="3"
-      />
-      <path
-        d="M34 23c9-11 47-11 58 0-10 7-20 11-29 11s-19-4-29-11z"
-        fill="#d4a94e"
-        stroke="#183526"
-        strokeWidth="3"
-      />
-      <path
-        d="M45 54c2 2 5 2 7 0M74 54c2 2 5 2 7 0"
-        stroke="#183526"
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-      <path
-        d="M56 68c4 4 12 4 16 0"
-        stroke="#183526"
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-      <circle cx="43" cy="64" r="5" fill="#f1a9a0" opacity="0.85" />
-      <circle cx="85" cy="64" r="5" fill="#f1a9a0" opacity="0.85" />
-      <path
-        d="M21 82l-8 24M15 104h26"
-        stroke="#183526"
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-      <circle
-        cx="44"
-        cy="105"
-        r="4"
-        fill="#fffaf0"
-        stroke="#183526"
-        strokeWidth="3"
-      />
-    </svg>
-  );
-}
-
-function mascotLabelFor(score: number) {
-  if (score >= 92) return "인정";
-  if (score >= 80) return "오?";
-  if (score >= 60) return "졸업?";
-  if (score >= 40) return "연습!";
-  return "골린!";
-}
-
-function drawCanvasMascot(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  scale: number,
-  label: string,
-) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(scale, scale);
-
-  ctx.fillStyle = "#fff8e8";
-  roundRect(ctx, 2, 0, 132, 62, 18);
-  ctx.fill();
-  ctx.strokeStyle = "#d4a94e";
-  ctx.lineWidth = 4;
-  ctx.stroke();
-  ctx.fillStyle = "#183526";
-  ctx.font = "900 30px Pretendard, sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText(label, 68, 41);
-
-  ctx.beginPath();
-  ctx.arc(58, 132, 54, 0, Math.PI * 2);
-  ctx.fillStyle = "#fffaf0";
-  ctx.fill();
-  ctx.strokeStyle = "#183526";
-  ctx.lineWidth = 5;
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.moveTo(14, 92);
-  ctx.quadraticCurveTo(58, 55, 102, 92);
-  ctx.quadraticCurveTo(58, 113, 14, 92);
-  ctx.fillStyle = "#d4a94e";
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.strokeStyle = "#183526";
-  ctx.lineWidth = 6;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(34, 130);
-  ctx.lineTo(43, 130);
-  ctx.moveTo(76, 130);
-  ctx.lineTo(85, 130);
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.moveTo(48, 150);
-  ctx.quadraticCurveTo(58, 160, 70, 150);
-  ctx.stroke();
-
-  ctx.fillStyle = "#f1a9a0";
-  ctx.globalAlpha = 0.85;
-  ctx.beginPath();
-  ctx.arc(30, 146, 9, 0, Math.PI * 2);
-  ctx.arc(88, 146, 9, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.globalAlpha = 1;
-
-  ctx.restore();
-}
-
-function ArrowLeftIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="h-4 w-4"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <path d="M15 18l-6-6 6-6" />
-    </svg>
-  );
-}
-
-function ArrowRightIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="h-4 w-4"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <path d="M9 6l6 6-6 6" />
-    </svg>
-  );
-}
-
-function ShareIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="h-4 w-4"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7" />
-      <path d="M16 6l-4-4-4 4" />
-      <path d="M12 2v14" />
-    </svg>
-  );
-}
-
-function ImageIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="h-4 w-4"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <rect x="4" y="5" width="16" height="14" rx="2" />
-      <circle cx="9" cy="10" r="1.5" />
-      <path d="M20 16l-4.5-4.5L8 19" />
-    </svg>
-  );
-}
-
-function CopyIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="h-4 w-4"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <rect x="8" y="8" width="11" height="11" rx="2" />
-      <path d="M5 15H4a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2h9a1 1 0 0 1 1 1v1" />
-    </svg>
-  );
-}
-
-function RefreshIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="h-4 w-4"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <path d="M20 12a8 8 0 1 1-2.3-5.6" />
-      <path d="M20 4v6h-6" />
-    </svg>
-  );
 }

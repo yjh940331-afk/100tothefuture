@@ -88,7 +88,7 @@ export function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-[70] border-b border-fairway-100/90 bg-white/95 backdrop-blur-xl">
+      <header className="sticky top-0 z-[70] border-b border-sand-200 bg-white/95 backdrop-blur-xl">
         <div className="container-page flex h-16 items-center justify-between gap-4">
           <Link href="/" className="min-w-0" aria-label={`${SITE_NAME} 홈`}>
             <BrandLogo />

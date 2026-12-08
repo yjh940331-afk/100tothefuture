@@ -5,8 +5,8 @@
 @tailwind utilities;
 
 :root {
-  --background: #faf8f3;
-  --foreground: #14261c;
+  --background: #f7f4ed;
+  --foreground: #142c20;
 }
 
 html {
@@ -17,7 +17,7 @@ html {
 body {
   color: var(--foreground);
   background: var(--background);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   word-break: keep-all;
   overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
@@ -31,6 +31,9 @@ body {
   .container-page {
     @apply mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8;
   }
+  .eyebrow-club {
+    @apply font-serif text-sm font-semibold italic tracking-[0.04em] text-gold-700;
+  }
   .scrollbar-none {
     scrollbar-width: none;
   }
@@ -38,7 +41,7 @@ body {
     display: none;
   }
   .motion-hero-drift {
-    animation: hero-drift 22s ease-in-out infinite alternate;
+    animation: hero-drift 24s ease-in-out infinite alternate;
     will-change: transform;
   }
   .motion-fade-up {
@@ -76,28 +79,28 @@ body {
 
 @layer components {
   .btn {
-    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-fairway-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold tracking-[-0.01em] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-fairway-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply btn bg-fairway-900 text-white shadow-sm hover:bg-fairway-800;
+    @apply btn bg-fairway-950 text-white shadow-sm hover:bg-fairway-800;
+  }
+  .btn-ivory {
+    @apply btn bg-cream text-fairway-950 shadow-sm hover:bg-white;
   }
   .btn-gold {
-    @apply btn bg-gold-400 text-fairway-950 shadow-sm hover:bg-gold-300;
+    @apply btn bg-gold-300 text-fairway-950 shadow-sm hover:bg-gold-200;
   }
   .btn-kakao {
-    @apply btn bg-[#FEE500] text-[#191600] shadow-sm hover:bg-[#f4dc00];
-  }
-  .btn-instagram {
-    @apply btn border border-fairway-200 bg-white text-fairway-900 shadow-sm hover:border-fairway-400 hover:bg-fairway-50;
+    @apply btn bg-[#FEE500] text-[#191600] shadow-sm hover:bg-[#f5dc00];
   }
   .btn-outline {
-    @apply btn border border-fairway-200 bg-white text-fairway-800 hover:border-fairway-400 hover:bg-fairway-50;
+    @apply btn border border-sand-300 bg-white text-fairway-900 hover:border-fairway-400 hover:bg-cream;
   }
   .card {
-    @apply rounded-2xl border border-fairway-100/90 bg-white shadow-card;
+    @apply rounded-2xl border border-sand-200 bg-white shadow-card;
   }
   .input {
-    @apply min-h-11 w-full rounded-xl border border-fairway-200 bg-white px-3.5 py-2.5 text-sm text-fairway-900 placeholder:text-fairway-400 transition-colors focus:border-fairway-600 focus:outline-none focus:ring-2 focus:ring-fairway-500/20;
+    @apply min-h-11 w-full rounded-xl border border-sand-300 bg-white px-3.5 py-2.5 text-sm text-fairway-950 placeholder:text-fairway-400 transition-colors focus:border-fairway-700 focus:outline-none focus:ring-2 focus:ring-fairway-600/15;
   }
   .label {
     @apply mb-1.5 block text-[13px] font-bold text-fairway-800;

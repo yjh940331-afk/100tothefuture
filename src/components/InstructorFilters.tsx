@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import {
   REGIONS,
   SPECIALTIES,
@@ -26,6 +26,7 @@ const PRICE_MAX = [
 export function InstructorFilters() {
   const router = useRouter();
   const params = useSearchParams();
+  const [expanded, setExpanded] = useState(false);
 
   const setParam = useCallback(
     (key: string, value: string) => {
@@ -46,94 +47,65 @@ export function InstructorFilters() {
   );
 
   const has = (key: string, value: string) => params.get(key) === value;
+  const activeSpecialty = params.get("specialty") ?? "";
+  const extraCount = ["place", "timeSlot", "priceMax"].filter((k) =>
+    params.get(k),
+  ).length;
   const hasAny = params.toString().length > 0;
 
   return (
-    <div className="card space-y-5 p-4 sm:p-5">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="font-extrabold text-fairway-900">필터</h2>
-          <p className="mt-0.5 text-xs text-fairway-500">
-            조건을 누르면 바로 적용됩니다.
-          </p>
-        </div>
-        {hasAny && (
-          <button
-            onClick={() => router.push("/pros", { scroll: false })}
-            className="rounded-md border border-fairway-200 px-2.5 py-1.5 text-xs font-semibold text-fairway-600 hover:border-fairway-400 hover:text-fairway-800"
-          >
-            초기화
-          </button>
-        )}
+    <div className="card p-4 sm:p-5">
+      {/* 1행: 전문 분야 가로 칩 바 */}
+      <div className="scrollbar-none flex items-center gap-2 overflow-x-auto pb-1">
+        <button
+          type="button"
+          onClick={() => setParam("specialty", "")}
+          className={`shrink-0 cursor-pointer rounded-full border px-3.5 py-2 text-xs font-bold transition-colors sm:text-sm ${
+            !activeSpecialty
+              ? "border-fairway-950 bg-fairway-950 text-white"
+              : "border-sand-300 bg-white text-fairway-700 hover:border-fairway-400 hover:bg-cream"
+          }`}
+        >
+          전체 분야
+        </button>
+        {SPECIALTIES.map((s) => {
+          const active = activeSpecialty === s;
+          return (
+            <button
+              key={s}
+              type="button"
+              onClick={() => toggleChip("specialty", s)}
+              className={`shrink-0 cursor-pointer rounded-full border px-3.5 py-2 text-xs font-bold transition-colors sm:text-sm ${
+                active
+                  ? "border-fairway-950 bg-fairway-950 text-white"
+                  : "border-sand-300 bg-white text-fairway-700 hover:border-fairway-400 hover:bg-cream"
+              }`}
+            >
+              {s}
+            </button>
+          );
+        })}
       </div>
 
-      <FilterGroup label="지역">
-        {REGIONS.map((r) => (
-          <Chip
-            key={r}
-            active={has("region", r)}
-            onClick={() => toggleChip("region", r)}
-          >
-            {r}
-          </Chip>
-        ))}
-      </FilterGroup>
-
-      <FilterGroup label="전문 분야">
-        {SPECIALTIES.map((s) => (
-          <Chip
-            key={s}
-            active={has("specialty", s)}
-            onClick={() => toggleChip("specialty", s)}
-          >
-            {s}
-          </Chip>
-        ))}
-      </FilterGroup>
-
-      <FilterGroup label="레슨 장소">
-        {LESSON_PLACES.map((p) => (
-          <Chip
-            key={p}
-            active={has("place", p)}
-            onClick={() => toggleChip("place", p)}
-          >
-            {p}
-          </Chip>
-        ))}
-      </FilterGroup>
-
-      <FilterGroup label="가능 시간">
-        {TIME_SLOTS.map((t) => (
-          <Chip
-            key={t.key}
-            active={has("timeSlot", t.key)}
-            onClick={() => toggleChip("timeSlot", t.key)}
-          >
-            {t.label}
-          </Chip>
-        ))}
-      </FilterGroup>
-
-      <div>
-        <div className="label">가격대</div>
+      {/* 2행: 지역 · 정렬 · 세부 필터 토글 */}
+      <div className="mt-3.5 flex flex-wrap items-center gap-2.5 border-t border-sand-200 pt-3.5">
         <select
-          className="input"
-          value={params.get("priceMax") ?? ""}
-          onChange={(e) => setParam("priceMax", e.target.value)}
+          aria-label="지역 선택"
+          className="input !min-h-10 !w-auto min-w-[120px] !py-1.5 text-xs font-semibold sm:text-sm"
+          value={params.get("region") ?? ""}
+          onChange={(e) => setParam("region", e.target.value)}
         >
-          {PRICE_MAX.map((p) => (
-            <option key={p.key} value={p.key}>
-              {p.label}
+          <option value="">전체 지역</option>
+          {REGIONS.map((r) => (
+            <option key={r} value={r}>
+              {r}
             </option>
           ))}
         </select>
-      </div>
 
-      <div>
-        <div className="label">정렬</div>
         <select
-          className="input"
+          aria-label="정렬 선택"
+          className="input !min-h-10 !w-auto min-w-[120px] !py-1.5 text-xs font-semibold sm:text-sm"
           value={params.get("sort") ?? "recommended"}
           onChange={(e) => setParam("sort", e.target.value)}
         >
@@ -143,22 +115,74 @@ export function InstructorFilters() {
             </option>
           ))}
         </select>
-      </div>
-    </div>
-  );
-}
 
-function FilterGroup({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div>
-      <div className="label">{label}</div>
-      <div className="flex flex-wrap gap-1.5">{children}</div>
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          className={`btn-outline !min-h-10 !px-3.5 text-xs ${
+            expanded || extraCount > 0 ? "border-fairway-700 bg-cream" : ""
+          }`}
+        >
+          상세 필터{extraCount > 0 ? ` (${extraCount})` : ""}
+        </button>
+
+        {hasAny && (
+          <button
+            type="button"
+            onClick={() => router.push("/pros", { scroll: false })}
+            className="ml-auto cursor-pointer text-xs font-bold text-fairway-500 underline-offset-2 hover:text-fairway-950 hover:underline"
+          >
+            필터 초기화
+          </button>
+        )}
+      </div>
+
+      {expanded && (
+        <div className="motion-reveal mt-4 grid gap-4 border-t border-sand-200 pt-4 sm:grid-cols-3">
+          <div>
+            <div className="label">레슨 장소</div>
+            <div className="flex flex-wrap gap-1.5">
+              {LESSON_PLACES.map((p) => (
+                <Chip
+                  key={p}
+                  active={has("place", p)}
+                  onClick={() => toggleChip("place", p)}
+                >
+                  {p}
+                </Chip>
+              ))}
+            </div>
+          </div>
+          <div>
+            <div className="label">가능 시간</div>
+            <div className="flex flex-wrap gap-1.5">
+              {TIME_SLOTS.map((t) => (
+                <Chip
+                  key={t.key}
+                  active={has("timeSlot", t.key)}
+                  onClick={() => toggleChip("timeSlot", t.key)}
+                >
+                  {t.label}
+                </Chip>
+              ))}
+            </div>
+          </div>
+          <div>
+            <div className="label">가격대</div>
+            <select
+              className="input !min-h-10 !py-1.5 text-xs font-semibold sm:text-sm"
+              value={params.get("priceMax") ?? ""}
+              onChange={(e) => setParam("priceMax", e.target.value)}
+            >
+              {PRICE_MAX.map((p) => (
+                <option key={p.key} value={p.key}>
+                  {p.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -174,11 +198,12 @@ function Chip({
 }) {
   return (
     <button
+      type="button"
       onClick={onClick}
-      className={`min-h-9 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
+      className={`min-h-8 cursor-pointer rounded-full border px-3 py-1 text-xs font-bold transition-colors ${
         active
-          ? "border-fairway-600 bg-fairway-700 text-white"
-          : "border-fairway-200 text-fairway-700 hover:border-fairway-400 hover:bg-fairway-50"
+          ? "border-fairway-900 bg-fairway-900 text-white"
+          : "border-sand-300 bg-white text-fairway-700 hover:border-fairway-400 hover:bg-cream"
       }`}
     >
       {children}

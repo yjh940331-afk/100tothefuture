@@ -1,26 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { pageSeo } from "@/lib/seo";
-import { GOLF_IMAGES } from "@/lib/golf-images";
-import { Break100Carousel } from "@/components/Break100Carousel";
 import { QuoteRequestForm } from "@/components/QuoteRequestForm";
 import { LoginPrompt } from "@/components/LoginPrompt";
 import { getCurrentProfile } from "@/lib/auth";
 
 export const metadata: Metadata = pageSeo({
-  title: "100타 탈출 진단 요청",
+  title: "30초 100타 탈출 진단 요청",
   description:
-    "OB, 아이언 컨택, 숏게임, 퍼팅처럼 현재 고민을 고르면 100타 탈출에 맞는 골프 레슨 프로 후보를 찾아드립니다.",
+    "OB, 아이언 컨택, 숏게임, 퍼팅 중 내 고민만 고르면 100타 탈출에 맞는 검증 골프 레슨 프로를 연결해 드립니다.",
   path: "/request",
   keywords: [
-    "100타 탈출",
+    "100타 탈출 진단",
     "골프 레슨 견적",
     "골프 레슨 매칭",
     "초보 골프 레슨",
   ],
 });
-
-const HERO_IMAGE = GOLF_IMAGES.hero.request;
 
 type SP = Record<string, string | string[] | undefined>;
 
@@ -38,87 +34,102 @@ export default async function RequestPage({
     : null;
 
   return (
-    <>
-      <section className="relative overflow-hidden bg-fairway-950 text-white">
-        <div
-          className="motion-hero-drift absolute inset-0 bg-cover bg-center opacity-45"
-          style={{ backgroundImage: `url(${HERO_IMAGE})` }}
-          aria-hidden
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-fairway-950 via-fairway-950/90 to-fairway-950/35" />
-        <div className="container-page relative grid min-h-[420px] items-center gap-6 py-10 lg:grid-cols-[minmax(0,1fr)_360px]">
-          <div className="motion-fade-up max-w-3xl">
-            <p className="text-sm font-bold text-gold-200">Break 100</p>
-            <h1 className="mt-3 text-3xl font-black leading-tight sm:text-4xl">
-              100타 탈출,
-              <br />
-              먼저 진단하세요
-            </h1>
-            <p className="mt-4 max-w-xl text-sm leading-6 text-fairway-100 sm:text-base">
-              OB, 아이언, 숏게임, 퍼팅 중 내 고민을 고르면 맞는 프로 후보를
-              좁혀드립니다.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-2">
-              <Link href="#request-form" className="btn-gold">
-                진단 시작
-              </Link>
-              <Link
-                href="/pros"
-                className="btn border border-white/30 text-white hover:bg-white/10"
-              >
-                프로 보기
-              </Link>
+    <div className="bg-cream">
+      {/* 에디토리얼 라이트 헤더 (캐러셀 제거 → 바로 진단 시작) */}
+      <section className="border-b border-sand-200 bg-white">
+        <div className="container-page py-8 sm:py-12">
+          <p className="eyebrow-club">Break 100 Diagnosis · 30 Seconds</p>
+          <div className="mt-2 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <h1 className="text-3xl font-black tracking-[-0.025em] text-fairway-950 sm:text-4xl">
+                30초 만에 내 백타 고민 진단하기
+              </h1>
+              <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-fairway-600 sm:text-base">
+                고민 유형·타수·희망 조건만 3단계로 선택하시면 대표 프로 이현
+                프로를 포함해 조건에 맞는 레슨 방향을 안내해 드립니다.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2 text-xs font-bold text-fairway-700">
+              <span className="rounded-full border border-sand-200 bg-cream px-3 py-1.5">
+                01 고민 선택
+              </span>
+              <span className="rounded-full border border-sand-200 bg-cream px-3 py-1.5">
+                02 타수 · 조건
+              </span>
+              <span className="rounded-full border border-sand-200 bg-cream px-3 py-1.5">
+                03 연락처 입력
+              </span>
             </div>
           </div>
-          <Break100Carousel className="motion-fade-up motion-delay-1" />
         </div>
       </section>
 
-      <main className="container-page grid gap-8 py-10 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <section id="request-form" className="space-y-4">
+      <main className="container-page grid gap-8 py-8 sm:py-12 lg:grid-cols-[minmax(0,1fr)_330px]">
+        <section id="request-form" className="min-w-0 space-y-4">
           {!member && <LoginPrompt next="/request" />}
           <QuoteRequestForm initialGoal={initialGoal} member={member} />
         </section>
-        <aside className="space-y-4 lg:sticky lg:top-24 lg:h-fit">
-          <div className="motion-fade-up motion-delay-1 card p-5">
-            <p className="text-xs font-extrabold text-gold-700">
-              대표 프로 바로 문의
-            </p>
-            <h2 className="mt-1 text-base font-black text-fairway-950">
+
+        <aside className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:h-fit">
+          <div className="card border-gold-200 bg-white p-5">
+            <p className="eyebrow-club">Signature Pro</p>
+            <h2 className="mt-1.5 text-lg font-black text-fairway-950">
               이현 프로에게 바로 물어보실래요?
             </h2>
             <p className="mt-1.5 text-xs leading-relaxed text-fairway-600">
-              긴 요청서 없이 현재 타수와 고민만 고르면 카톡·인스타 DM으로
-              바로 문의할 수 있습니다.
+              진단서 대신 현재 타수와 고민 1가지만 고르면 카톡·인스타 DM으로
+              10초 만에 바로 문의할 수 있습니다.
             </p>
             <Link
               href="/pros/lee-hyun#direct-contact"
-              className="btn-kakao mt-4 w-full !min-h-10 text-xs"
+              className="btn-primary mt-4 w-full !min-h-10 text-xs"
             >
-              이현 프로 바로 문의하기
+              이현 프로 10초 문의하기 →
             </Link>
           </div>
-          <div className="motion-fade-up motion-delay-2 card p-5">
-            <h2 className="text-base font-black text-fairway-900">매칭 기준</h2>
-            <ul className="mt-3 space-y-2 text-sm text-fairway-600">
-              <li>• 현재 타수와 핵심 고민 유형</li>
-              <li>• 희망 지역과 가능 시간대</li>
-              <li>• 검증 이력과 레슨 스타일</li>
+
+          <div className="card p-5">
+            <h2 className="text-base font-extrabold text-fairway-950">
+              매칭 진행 방식
+            </h2>
+            <ul className="mt-3 space-y-2.5 text-sm text-fairway-600">
+              <li className="flex items-start gap-2.5">
+                <span className="font-serif text-base font-semibold italic text-gold-600">
+                  01
+                </span>
+                <span>고민 유형과 평균 타수로 핵심 교정 포인트 정리</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <span className="font-serif text-base font-semibold italic text-gold-600">
+                  02
+                </span>
+                <span>희망 지역·시간에 맞는 검증 레슨 프로 확인</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <span className="font-serif text-base font-semibold italic text-gold-600">
+                  03
+                </span>
+                <span>카카오톡 또는 문자로 편하게 상담·일정 안내</span>
+              </li>
             </ul>
           </div>
-          <div className="motion-fade-up motion-delay-3 rounded-2xl border border-fairway-100 bg-cream p-5">
-            <p className="text-sm font-bold text-fairway-800">
+
+          <div className="rounded-2xl border border-sand-200 bg-white/70 p-5">
+            <p className="text-sm font-extrabold text-fairway-900">
               골프 레슨 프로로 활동하시나요?
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-fairway-600">
+              100투더퓨처 검증 프로로 합류해 100타 탈출 수강생을 만나보세요.
             </p>
             <Link
               href="/pro/apply"
-              className="btn-primary mt-3 inline-flex w-full justify-center"
+              className="btn-outline mt-3.5 inline-flex w-full !min-h-10 justify-center text-xs"
             >
               검증 프로 입점 신청
             </Link>
           </div>
         </aside>
       </main>
-    </>
+    </div>
   );
 }

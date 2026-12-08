@@ -20,7 +20,7 @@ export function MobileBookingBar({
           <>
             <a
               href="#direct-contact"
-              className="btn-kakao flex-1 !min-h-11 !px-3 text-sm"
+              className="btn-primary flex-1 !min-h-11 !px-3 text-sm"
             >
               카톡 · DM 바로 문의
             </a>

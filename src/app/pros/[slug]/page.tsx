@@ -231,7 +231,7 @@ export default async function ProDetailPage({
       <JsonLd data={[personJsonLd, lessonServiceJsonLd]} />
 
       {/* 에디토리얼 프로 헤더 */}
-      <div className="border-b border-fairway-100 bg-white">
+      <div className="border-b border-sand-200 bg-white">
         <div className="container-page py-6 sm:py-8">
           <Link
             href="/pros"

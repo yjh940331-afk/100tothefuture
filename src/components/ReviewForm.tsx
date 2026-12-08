@@ -66,10 +66,10 @@ export function ReviewForm({
 
   if (status === "done") {
     return (
-      <div className="rounded-lg border border-fairway-200 bg-fairway-50 p-5 text-center">
-        <p className="font-bold text-fairway-800">후기가 접수되었습니다</p>
+      <div className="rounded-2xl border border-sand-200 bg-cream p-5 text-center">
+        <p className="font-extrabold text-fairway-950">후기가 접수되었습니다</p>
         <p className="mt-1 text-sm text-fairway-600">
-          운영자 확인 후 노출됩니다. 소중한 후기 감사합니다.
+          확인 절차를 거쳐 노출됩니다. 소중한 후기 감사합니다.
         </p>
       </div>
     );
@@ -86,29 +86,48 @@ export function ReviewForm({
   return (
     <form
       onSubmit={submit}
-      className="rounded-lg border border-fairway-200 bg-white p-5"
+      className="rounded-2xl border border-sand-200 bg-white p-5 shadow-card"
     >
-      <div className="mb-4 rounded-lg bg-fairway-50 px-3 py-2 text-sm text-fairway-600">
-        완료된 예약이 확인된 후기만 접수됩니다. 로그인 회원은 내 예약과 먼저
-        연결되고, 운영자 확인 후 노출됩니다.
+      <div className="mb-4 rounded-xl bg-cream px-3.5 py-2.5 text-xs leading-relaxed text-fairway-700 sm:text-sm">
+        완료된 예약이 확인된 수강생 후기만 접수됩니다. 확인 후 투명하게
+        공개됩니다.
       </div>
 
       <div className="mb-4">
-        <div className="label">별점</div>
-        <div className="flex gap-1">
-          {[1, 2, 3, 4, 5].map((n) => (
-            <button
-              type="button"
-              key={n}
-              onClick={() => setRating(n)}
-              onMouseEnter={() => setHover(n)}
-              onMouseLeave={() => setHover(0)}
-              className="rounded-md px-0.5 text-3xl leading-none text-gold-400 transition hover:bg-gold-50"
-              aria-label={`${n}점`}
-            >
-              {n <= (hover || rating) ? "★" : "☆"}
-            </button>
-          ))}
+        <div className="label">만족도 별점</div>
+        <div className="flex items-center gap-1.5">
+          {[1, 2, 3, 4, 5].map((n) => {
+            const filled = n <= (hover || rating);
+            return (
+              <button
+                type="button"
+                key={n}
+                onClick={() => setRating(n)}
+                onMouseEnter={() => setHover(n)}
+                onMouseLeave={() => setHover(0)}
+                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl transition hover:bg-cream"
+                aria-label={`${n}점`}
+              >
+                <svg
+                  viewBox="0 0 20 20"
+                  className={`h-6 w-6 ${
+                    filled ? "text-gold-400" : "text-sand-300"
+                  }`}
+                  fill={filled ? "currentColor" : "none"}
+                  stroke="currentColor"
+                  strokeWidth={filled ? 0 : 1.6}
+                  aria-hidden
+                >
+                  <path d="M10 1.5l2.6 5.3 5.9.86-4.25 4.14 1 5.87L10 15.9l-5.25 2.77 1-5.87L1.5 8.66l5.9-.86L10 1.5z" />
+                </svg>
+              </button>
+            );
+          })}
+          {rating > 0 && (
+            <span className="ml-1 text-sm font-extrabold text-fairway-900">
+              {rating}.0
+            </span>
+          )}
         </div>
       </div>
 
@@ -138,15 +157,13 @@ export function ReviewForm({
       </div>
 
       <div className="mb-3">
-        <div>
-          <label className="label">추천 대상 (선택)</label>
-          <input
-            className="input"
-            placeholder="예: 100타 탈출, 입문자"
-            value={recommendFor}
-            onChange={(e) => setRecommendFor(e.target.value)}
-          />
-        </div>
+        <label className="label">추천 대상 (선택)</label>
+        <input
+          className="input"
+          placeholder="예: 100타 탈출, 입문자"
+          value={recommendFor}
+          onChange={(e) => setRecommendFor(e.target.value)}
+        />
       </div>
 
       <div className="mb-4">
@@ -166,7 +183,7 @@ export function ReviewForm({
 
       {error && (
         <p
-          className="mb-3 rounded-lg bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-600"
+          className="mb-3 rounded-xl bg-rose-50 px-3.5 py-2.5 text-sm font-semibold text-rose-700"
           aria-live="polite"
         >
           {error}

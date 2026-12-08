@@ -117,19 +117,25 @@ export default async function Break100LandingPage({
 
   return (
     <div className="bg-cream">
-      {/* 광고 유입 전용 초집중 히어로 */}
+      {/* 광고 유입 전용 에디토리얼 히어로 */}
       <section className="relative overflow-hidden bg-fairway-950 text-white">
-        <div className="container-page py-12 sm:py-16">
+        <div
+          className="absolute inset-0 bg-cover bg-center opacity-45"
+          style={{ backgroundImage: `url(/ads/golf-field-package-premium.jpg)` }}
+          aria-hidden
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-fairway-950/95 via-fairway-950/80 to-fairway-950/55" />
+        <div className="container-page relative py-12 sm:py-16">
           <div className="mx-auto max-w-4xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-gold-400/40 bg-white/10 px-3.5 py-1.5 text-xs font-bold text-gold-200">
-              <span className="h-1.5 w-1.5 rounded-full bg-gold-400" aria-hidden />
+            <span className="inline-flex items-center gap-2 rounded-full border border-gold-300/40 bg-white/10 px-3.5 py-1.5 text-xs font-bold text-gold-200 backdrop-blur-md">
+              <span className="h-1.5 w-1.5 rounded-full bg-gold-300" aria-hidden />
               {copy.badge}
             </span>
 
-            <h1 className="mt-4 text-3xl font-black leading-[1.2] tracking-tight sm:text-5xl sm:leading-[1.15]">
+            <h1 className="mt-4 text-3xl font-black leading-[1.2] tracking-[-0.025em] sm:text-5xl sm:leading-[1.15]">
               {copy.headlineTop}
               <br />
-              <span className="text-gold-300">{copy.headlineAccent}</span>
+              <span className="text-gold-200">{copy.headlineAccent}</span>
             </h1>
 
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-fairway-100 sm:text-lg">
@@ -138,7 +144,7 @@ export default async function Break100LandingPage({
 
             {/* 대표 프로 신뢰 요약 바 */}
             {pro && (
-              <div className="mt-7 flex flex-wrap items-center gap-4 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md sm:p-5">
+              <div className="mt-7 flex flex-wrap items-center gap-4 rounded-2xl border border-white/20 bg-fairway-950/70 p-4 backdrop-blur-md sm:p-5">
                 <ProAvatar
                   src={pro.profile_image}
                   alt={pro.display_name}
@@ -151,7 +157,7 @@ export default async function Break100LandingPage({
                     <span className="text-lg font-black text-white">
                       {pro.display_name}
                     </span>
-                    <span className="rounded-full bg-gold-400 px-2.5 py-0.5 text-xs font-extrabold text-fairway-950">
+                    <span className="rounded-full bg-gold-300 px-2.5 py-0.5 text-xs font-extrabold text-fairway-950">
                       JTBC GOLF 출연
                     </span>
                   </div>
@@ -162,7 +168,7 @@ export default async function Break100LandingPage({
                 </div>
                 <a
                   href="#quick-contact"
-                  className="btn-kakao w-full sm:w-auto"
+                  className="btn-ivory w-full sm:w-auto"
                 >
                   카톡 · DM 바로 문의
                 </a>
