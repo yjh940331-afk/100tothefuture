@@ -59,28 +59,29 @@ export function YouTubeFacade({
       />
       <div className="absolute inset-0 bg-gradient-to-t from-fairway-950/90 via-fairway-950/30 to-fairway-950/20 transition-opacity duration-300 group-hover:via-fairway-950/20" />
 
-      <div className="absolute left-3.5 top-3.5 flex flex-wrap items-center gap-1.5 sm:left-4 sm:top-4">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-fairway-950/75 px-3 py-1 text-xs font-bold text-gold-200 backdrop-blur-md">
-          <span className="h-1.5 w-1.5 rounded-full bg-gold-300" aria-hidden />
-          {eyebrow}
-        </span>
-        {viewsLabel && (
-          <span className="rounded-full bg-gold-300 px-2.5 py-1 text-[11px] font-extrabold text-fairway-950 shadow-sm">
-            {viewsLabel}
+      <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2 sm:inset-x-4 sm:top-4">
+        <div className="flex min-w-0 items-center gap-1.5">
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/20 bg-fairway-950/80 px-2.5 py-0.5 text-[11px] font-bold text-gold-200 backdrop-blur-md sm:px-3 sm:py-1 sm:text-xs">
+            <span className="h-1.5 w-1.5 rounded-full bg-gold-300" aria-hidden />
+            {eyebrow}
+          </span>
+          {viewsLabel && (
+            <span className="truncate rounded-full bg-gold-300 px-2 py-0.5 text-[10px] font-extrabold text-fairway-950 shadow-sm sm:px-2.5 sm:py-1 sm:text-[11px]">
+              {viewsLabel}
+            </span>
+          )}
+        </div>
+        {duration && (
+          <span className="shrink-0 rounded-md bg-fairway-950/85 px-2 py-0.5 font-mono text-[10px] font-bold text-white backdrop-blur sm:text-[11px]">
+            {duration}
           </span>
         )}
       </div>
 
-      {duration && (
-        <span className="absolute right-3.5 top-3.5 rounded-md bg-fairway-950/80 px-2 py-0.5 font-mono text-[11px] font-bold text-white backdrop-blur sm:right-4 sm:top-4">
-          {duration}
-        </span>
-      )}
-
-      <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-cream text-fairway-950 shadow-[0_12px_32px_rgba(0,0,0,0.45)] transition-transform duration-300 group-hover:scale-110 group-hover:bg-white">
+      <span className="absolute left-1/2 top-[46%] flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-cream text-fairway-950 shadow-[0_10px_28px_rgba(0,0,0,0.45)] transition-transform duration-300 group-hover:scale-110 group-hover:bg-white sm:top-1/2 sm:h-16 sm:w-16">
         <svg
           viewBox="0 0 24 24"
-          className="ml-1 h-7 w-7"
+          className="ml-0.5 h-5 w-5 sm:ml-1 sm:h-7 sm:w-7"
           fill="currentColor"
           aria-hidden
         >
@@ -88,11 +89,11 @@ export function YouTubeFacade({
         </svg>
       </span>
 
-      <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
-        <p className="line-clamp-2 text-sm font-extrabold leading-snug text-white sm:text-base">
+      <div className="absolute inset-x-0 bottom-0 p-3 sm:p-5">
+        <p className="line-clamp-1 text-xs font-extrabold leading-snug text-white sm:line-clamp-2 sm:text-base">
           {title}
         </p>
-        <p className="mt-1 text-xs font-medium text-fairway-200">
+        <p className="mt-0.5 hidden text-xs font-medium text-fairway-200 sm:block">
           클릭하면 페이지 안에서 바로 재생됩니다
         </p>
       </div>
