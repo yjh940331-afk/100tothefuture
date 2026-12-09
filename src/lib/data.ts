@@ -2,6 +2,7 @@ import { getSupabase, getSupabaseAdmin, isDbConfigured } from "./supabase";
 import {
   notifyBookingCreated,
   notifyBookingStatusChanged,
+  notifyInstructorApplicationCreated,
   notifyLessonRequestCreated,
 } from "./notifications";
 import {
@@ -1196,6 +1197,16 @@ export async function submitInstructorApplication(
       : "";
     return { ok: false, error: `${error.message}${hint}` };
   }
+
+  await notifyInstructorApplicationCreated({
+    id: data.id,
+    display_name: displayName,
+    phone,
+    region,
+    career_years: payload.career_years,
+    specialties,
+  });
+
   return { ok: true, id: data.id };
 }
 

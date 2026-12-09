@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { isAdminAuthed, adminPassword } from "@/lib/admin-auth";
+import { getAdminAlimtalkStatus } from "@/lib/notifications";
 import {
   adminListLessonRequests,
   adminListBookings,
@@ -41,6 +42,7 @@ export default async function AdminPage() {
       reviews={reviews as any}
       applications={applications}
       instructors={instructors}
+      alimtalkStatus={getAdminAlimtalkStatus()}
       demo={!isDbConfigured()}
     />
   );

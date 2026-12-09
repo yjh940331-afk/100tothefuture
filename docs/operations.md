@@ -89,9 +89,46 @@ npm run cf:deploy
 
 새 키가 반영된 뒤 이전 키를 Supabase에서 폐기합니다.
 
-## 문자/알림톡 자동화
+## 카카오 알림톡 · 문자 자동화 (Solapi)
 
-현재 코드는 Solapi SMS 발송을 지원합니다. 아래 값이 모두 들어 있고 `SMS_NOTIFICATIONS_ENABLED=true`이면 예약 접수, 예약 상태 변경, 사용자 취소 시 고객에게 문자가 발송됩니다.
+### 1) 관리자 카카오 알림톡 (권장)
+
+새 예약 요청, 새 레슨 견적 요청, 새 프로 입점 신청이 들어오면 관리자 카카오톡으로 알림톡이 발송됩니다. `SMS_NOTIFICATIONS_ENABLED`와 분리되어 있어 고객 문자 발송 없이 **관리자 카톡 알림만 단독으로** 켤 수 있습니다.
+
+1. 카카오 비즈니스 채널 개설(사업자등록증 필요) 후 [Solapi](https://solapi.com) 콘솔에 채널 연동 → `PF ID`(`KA01PF...`) 확인
+2. Solapi 콘솔 → 알림톡 템플릿 등록(아래 문구 그대로 등록 권장) → 검수 승인 후 `Template ID`(`KA01TP...`) 확인
+
+```text
+[100투더퓨처 관리자 알림]
+
+구분: #{구분}
+신청자: #{이름}
+연락처: #{연락처}
+내용: #{내용}
+
+관리자 페이지에서 확인해 주세요.
+```
+
+(선택) 버튼 추가 시: 웹링크 버튼 `관리자 페이지 열기` → `https://100tothefuture.com/admin`
+
+3. Cloudflare Worker 시크릿 등록 (재배포 불필요):
+
+```bash
+wrangler secret put KAKAO_ALIMTALK_ENABLED          # true
+wrangler secret put ADMIN_NOTIFICATION_PHONE        # 01012345678 (여러 명이면 콤마 구분)
+wrangler secret put SOLAPI_API_KEY
+wrangler secret put SOLAPI_API_SECRET
+wrangler secret put SOLAPI_KAKAO_PF_ID              # KA01PF...
+wrangler secret put SOLAPI_KAKAO_ADMIN_TEMPLATE_ID  # KA01TP...
+# (선택) 알림톡 실패 시 문자 대체발송까지 켜려면 발신번호도 등록
+wrangler secret put SOLAPI_SENDER
+```
+
+등록 후 `/admin` 상단의 **테스트 알림톡 보내기** 버튼으로 즉시 수신 여부를 확인할 수 있습니다.
+
+### 2) 고객·관리자 문자(SMS/LMS) 자동 발송
+
+현재 코드는 Solapi SMS 발송도 지원합니다. 아래 값이 모두 들어 있고 `SMS_NOTIFICATIONS_ENABLED=true`이면 예약 접수, 예약 상태 변경, 사용자 취소 시 고객에게 문자가 발송됩니다. (`KAKAO_ALIMTALK_ENABLED=true`가 켜져 있으면 관리자에게는 중복 방지를 위해 알림톡만 발송됩니다.)
 
 ```bash
 wrangler secret put SMS_NOTIFICATIONS_ENABLED
@@ -99,7 +136,6 @@ wrangler secret put SOLAPI_API_KEY
 wrangler secret put SOLAPI_API_SECRET
 wrangler secret put SOLAPI_SENDER
 wrangler secret put ADMIN_NOTIFICATION_PHONE
-npm run cf:deploy
 ```
 
 운영 DB에는 `notification_logs`와 `app_push_tokens` 테이블을 추가해야 합니다. 기존 Supabase 프로젝트는 `supabase/schema.sql`의 알림 테이블/인덱스/RLS 부분을 SQL Editor에서 한 번 실행하세요.

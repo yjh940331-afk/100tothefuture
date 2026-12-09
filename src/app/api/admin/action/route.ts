@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthed } from "@/lib/admin-auth";
+import { sendAdminAlimtalkTest } from "@/lib/notifications";
 import {
   adminUpdateLessonRequest,
   adminReviewInstructorApplication,
@@ -41,6 +42,12 @@ export async function POST(req: Request) {
 
   const body = await req.json().catch(() => ({}));
   const { type, id, status } = body;
+
+  if (type === "test_alimtalk") {
+    const result = await sendAdminAlimtalkTest();
+    return NextResponse.json(result, { status: result.ok ? 200 : 400 });
+  }
+
   if (!id) {
     return NextResponse.json(
       { ok: false, error: "대상 ID가 필요합니다." },

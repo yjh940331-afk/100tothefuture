@@ -16,6 +16,7 @@ import {
   ProfileImageCropper,
   type ImageCropPresetId,
 } from "@/components/admin/ProfileImageCropper";
+import type { AdminAlimtalkStatus } from "@/lib/notifications";
 
 type Tab = "requests" | "bookings" | "reviews" | "applications" | "instructors";
 type BookingFilter = "all" | BookingStatus;
@@ -118,6 +119,7 @@ export function AdminDashboard({
   reviews,
   applications,
   instructors,
+  alimtalkStatus,
   demo,
 }: {
   lessonRequests: LessonRequest[];
@@ -125,6 +127,7 @@ export function AdminDashboard({
   reviews: (ReviewSummary & { instructor_name?: string })[];
   applications: InstructorApplication[];
   instructors: Instructor[];
+  alimtalkStatus: AdminAlimtalkStatus;
   demo: boolean;
 }) {
   const router = useRouter();
@@ -200,6 +203,28 @@ export function AdminDashboard({
   async function logout() {
     await fetch("/api/admin/login", { method: "DELETE" });
     router.refresh();
+  }
+
+  async function sendTestAlimtalk() {
+    setBusy("test-alimtalk");
+    setMessage("");
+    try {
+      const res = await fetch("/api/admin/action", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: "test_alimtalk" }),
+      });
+      const data = await res
+        .json()
+        .catch(() => ({ ok: false, error: "응답을 확인하지 못했습니다." }));
+      if (!data.ok) {
+        setMessage(`알림톡 테스트 실패: ${data.error || "발송하지 못했습니다."}`);
+        return;
+      }
+      setMessage(`테스트 알림톡을 ${data.sent ?? 1}명에게 발송했습니다.`);
+    } finally {
+      setBusy(null);
+    }
   }
 
   async function submitInstructor(event: FormEvent<HTMLFormElement>) {
@@ -391,6 +416,41 @@ export function AdminDashboard({
           정보가 저장됩니다.
         </p>
       )}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-fairway-100 bg-white px-4 py-3 text-sm">
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${
+              alimtalkStatus.ready
+                ? "bg-emerald-100 text-emerald-800"
+                : "bg-gold-100 text-gold-900"
+            }`}
+          >
+            {alimtalkStatus.ready ? "카톡 알림톡 연결됨" : "카톡 알림톡 미연결"}
+          </span>
+          {alimtalkStatus.ready ? (
+            <span className="text-xs text-fairway-600">
+              수신 {alimtalkStatus.recipientCount}명
+              {alimtalkStatus.fallbackSms
+                ? " · 실패 시 문자 대체발송"
+                : " · 알림톡 전용"}
+            </span>
+          ) : (
+            <span className="text-xs text-fairway-500">
+              미설정: {alimtalkStatus.missing.join(", ")}
+            </span>
+          )}
+        </div>
+        {alimtalkStatus.ready && (
+          <button
+            type="button"
+            onClick={sendTestAlimtalk}
+            disabled={busy === "test-alimtalk"}
+            className="rounded-lg border border-fairway-200 px-3 py-1.5 text-xs font-bold text-fairway-700 hover:bg-fairway-50 disabled:opacity-50"
+          >
+            {busy === "test-alimtalk" ? "발송 중..." : "테스트 알림톡 보내기"}
+          </button>
+        )}
+      </div>
       {message && (
         <p
           className="mt-4 rounded-lg bg-fairway-50 p-3 text-sm font-semibold text-fairway-700"

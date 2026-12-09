@@ -15,8 +15,34 @@ type NotificationPayload = {
   data: Record<string, unknown>;
 };
 
+export type AdminAlimtalkStatus = {
+  enabled: boolean;
+  ready: boolean;
+  recipientCount: number;
+  fallbackSms: boolean;
+  missing: string[];
+};
+
 function normalizePhone(value?: string | null): string {
   return (value ?? "").replace(/\D/g, "");
+}
+
+function parseAdminPhones(): string[] {
+  const raw = process.env.ADMIN_NOTIFICATION_PHONE ?? "";
+  return Array.from(
+    new Set(
+      raw
+        .split(",")
+        .map((item) => normalizePhone(item))
+        .filter((phone) => phone.length >= 9),
+    ),
+  );
+}
+
+function clipText(value: string | null | undefined, max: number): string {
+  const cleaned = (value ?? "").replace(/\s+/g, " ").trim();
+  if (!cleaned) return "-";
+  return cleaned.length > max ? `${cleaned.slice(0, max - 1)}…` : cleaned;
 }
 
 function isSmsEnabled() {
@@ -26,6 +52,50 @@ function isSmsEnabled() {
     Boolean(process.env.SOLAPI_API_SECRET) &&
     Boolean(process.env.SOLAPI_SENDER)
   );
+}
+
+function resolveAdminAlimtalkTemplateId(
+  kind: "booking" | "lesson_request" | "instructor_application" | "test",
+): string | undefined {
+  const specific =
+    kind === "booking"
+      ? process.env.SOLAPI_KAKAO_ADMIN_BOOKING_TEMPLATE_ID
+      : kind === "lesson_request"
+        ? process.env.SOLAPI_KAKAO_ADMIN_REQUEST_TEMPLATE_ID
+        : kind === "instructor_application"
+          ? process.env.SOLAPI_KAKAO_ADMIN_APPLICATION_TEMPLATE_ID
+          : undefined;
+  return (
+    specific?.trim() ||
+    process.env.SOLAPI_KAKAO_ADMIN_TEMPLATE_ID?.trim() ||
+    undefined
+  );
+}
+
+export function getAdminAlimtalkStatus(): AdminAlimtalkStatus {
+  const enabled = process.env.KAKAO_ALIMTALK_ENABLED === "true";
+  const phones = parseAdminPhones();
+  const missing: string[] = [];
+
+  if (!enabled) missing.push("KAKAO_ALIMTALK_ENABLED=true");
+  if (phones.length === 0) missing.push("ADMIN_NOTIFICATION_PHONE");
+  if (!process.env.SOLAPI_API_KEY) missing.push("SOLAPI_API_KEY");
+  if (!process.env.SOLAPI_API_SECRET) missing.push("SOLAPI_API_SECRET");
+  if (!process.env.SOLAPI_KAKAO_PF_ID) missing.push("SOLAPI_KAKAO_PF_ID");
+  if (
+    !process.env.SOLAPI_KAKAO_ADMIN_TEMPLATE_ID &&
+    !process.env.SOLAPI_KAKAO_ADMIN_BOOKING_TEMPLATE_ID
+  ) {
+    missing.push("SOLAPI_KAKAO_ADMIN_TEMPLATE_ID");
+  }
+
+  return {
+    enabled,
+    ready: missing.length === 0,
+    recipientCount: phones.length,
+    fallbackSms: Boolean(normalizePhone(process.env.SOLAPI_SENDER)),
+    missing,
+  };
 }
 
 function bytesToHex(bytes: Uint8Array) {
@@ -118,6 +188,13 @@ async function sendWebhook(payload: NotificationPayload) {
   }
 }
 
+async function buildSolapiAuthHeader(apiKey: string, apiSecret: string) {
+  const date = new Date().toISOString();
+  const salt = randomSalt();
+  const signature = await hmacSha256Hex(apiSecret, date + salt);
+  return `HMAC-SHA256 apiKey=${apiKey}, date=${date}, salt=${salt}, signature=${signature}`;
+}
+
 async function sendSolapiSms(payload: NotificationPayload) {
   const to = normalizePhone(payload.recipientPhone);
   const from = normalizePhone(process.env.SOLAPI_SENDER);
@@ -129,16 +206,13 @@ async function sendSolapiSms(payload: NotificationPayload) {
     return;
   }
 
-  const date = new Date().toISOString();
-  const salt = randomSalt();
-  const signature = await hmacSha256Hex(apiSecret, date + salt);
-
   try {
+    const authorization = await buildSolapiAuthHeader(apiKey, apiSecret);
     const res = await fetch("https://api.solapi.com/messages/v4/send", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `HMAC-SHA256 apiKey=${apiKey}, date=${date}, salt=${salt}, signature=${signature}`,
+        Authorization: authorization,
       },
       body: JSON.stringify({
         message: {
@@ -166,6 +240,241 @@ async function sendSolapiSms(payload: NotificationPayload) {
       error: error instanceof Error ? error.message : String(error),
     });
   }
+}
+
+type AdminAlimtalkSendInput = {
+  kind: "booking" | "lesson_request" | "instructor_application" | "test";
+  eventType: string;
+  categoryLabel: string;
+  applicantName: string;
+  applicantPhone: string;
+  summary: string;
+  content: string;
+  data: Record<string, unknown>;
+};
+
+async function sendAdminAlimtalk(input: AdminAlimtalkSendInput): Promise<{
+  ok: boolean;
+  sent: number;
+  skipped?: boolean;
+  error?: string;
+}> {
+  const status = getAdminAlimtalkStatus();
+  const phones = parseAdminPhones();
+  const apiKey = process.env.SOLAPI_API_KEY?.trim();
+  const apiSecret = process.env.SOLAPI_API_SECRET?.trim();
+  const pfId = process.env.SOLAPI_KAKAO_PF_ID?.trim();
+  const templateId = resolveAdminAlimtalkTemplateId(input.kind);
+  const from = normalizePhone(process.env.SOLAPI_SENDER);
+
+  if (
+    !status.enabled ||
+    phones.length === 0 ||
+    !apiKey ||
+    !apiSecret ||
+    !pfId ||
+    !templateId
+  ) {
+    await logNotification(
+      {
+        eventType: input.eventType,
+        channel: "sms",
+        recipientType: "admin",
+        recipientPhone: phones[0] ?? null,
+        title: input.categoryLabel,
+        content: input.content,
+        data: { ...input.data, missing: status.missing },
+      },
+      "skipped",
+      { provider: "solapi_alimtalk" },
+    );
+    return {
+      ok: false,
+      sent: 0,
+      skipped: true,
+      error:
+        status.missing.length > 0
+          ? `미설정 환경변수: ${status.missing.join(", ")}`
+          : "알림톡 템플릿 ID가 설정되지 않았습니다.",
+    };
+  }
+
+  const variables = {
+    "#{구분}": clipText(input.categoryLabel, 40),
+    "#{이름}": clipText(input.applicantName, 40),
+    "#{연락처}": clipText(input.applicantPhone, 30),
+    "#{내용}": clipText(input.summary, 300),
+  };
+
+  const messages = phones.map((to) => {
+    const msg: Record<string, unknown> = {
+      to,
+      kakaoOptions: {
+        pfId,
+        templateId,
+        disableSms: !from,
+        variables,
+      },
+    };
+    if (from) msg.from = from;
+    return msg;
+  });
+
+  try {
+    const authorization = await buildSolapiAuthHeader(apiKey, apiSecret);
+    const res = await fetch(
+      "https://api.solapi.com/messages/v4/send-many/detail",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: authorization,
+        },
+        body: JSON.stringify({ messages }),
+      },
+    );
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(
+        data?.errorMessage ||
+          data?.message ||
+          `Solapi Alimtalk failed with ${res.status}`,
+      );
+    }
+
+    const failedList: Array<{ to?: string; statusMessage?: string; statusCode?: string }> =
+      Array.isArray(data?.failedMessageList) ? data.failedMessageList : [];
+    const groupId: string | null = data?.groupInfo?.groupId ?? null;
+
+    if (failedList.length > 0) {
+      const reason = failedList
+        .map(
+          (item) =>
+            `${item.statusCode ?? ""} ${item.statusMessage ?? "발송 실패"}`.trim(),
+        )
+        .join(" / ");
+      await Promise.all(
+        phones.map((to) =>
+          logNotification(
+            {
+              eventType: input.eventType,
+              channel: "sms",
+              recipientType: "admin",
+              recipientPhone: to,
+              title: input.categoryLabel,
+              content: input.content,
+              data: { ...input.data, variables, failedList },
+            },
+            "failed",
+            {
+              provider: "solapi_alimtalk",
+              providerMessageId: groupId,
+              error: reason,
+            },
+          ),
+        ),
+      );
+      return {
+        ok: false,
+        sent: Math.max(0, phones.length - failedList.length),
+        error: reason,
+      };
+    }
+
+    await Promise.all(
+      phones.map((to) =>
+        logNotification(
+          {
+            eventType: input.eventType,
+            channel: "sms",
+            recipientType: "admin",
+            recipientPhone: to,
+            title: input.categoryLabel,
+            content: input.content,
+            data: { ...input.data, variables },
+          },
+          "sent",
+          {
+            provider: "solapi_alimtalk",
+            providerMessageId: groupId,
+          },
+        ),
+      ),
+    );
+    return { ok: true, sent: phones.length };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    await Promise.all(
+      phones.map((to) =>
+        logNotification(
+          {
+            eventType: input.eventType,
+            channel: "sms",
+            recipientType: "admin",
+            recipientPhone: to,
+            title: input.categoryLabel,
+            content: input.content,
+            data: { ...input.data, variables },
+          },
+          "failed",
+          {
+            provider: "solapi_alimtalk",
+            error: message,
+          },
+        ),
+      ),
+    );
+    return { ok: false, sent: 0, error: message };
+  }
+}
+
+async function notifyAdminAlert(input: AdminAlimtalkSendInput) {
+  const alimtalkEnabled = process.env.KAKAO_ALIMTALK_ENABLED === "true";
+  if (alimtalkEnabled) {
+    await sendAdminAlimtalk(input);
+    return;
+  }
+
+  const adminPhones = parseAdminPhones();
+  if (adminPhones.length === 0) return;
+
+  await Promise.all(
+    adminPhones.map((phone) =>
+      sendNotification({
+        eventType: input.eventType,
+        channel: "sms",
+        recipientType: "admin",
+        recipientPhone: phone,
+        title: input.categoryLabel,
+        content: input.content,
+        data: input.data,
+      }),
+    ),
+  );
+}
+
+export async function sendAdminAlimtalkTest(): Promise<{
+  ok: boolean;
+  sent: number;
+  error?: string;
+}> {
+  const now = new Date().toLocaleString("ko-KR", {
+    timeZone: "Asia/Seoul",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  return sendAdminAlimtalk({
+    kind: "test",
+    eventType: "admin.alimtalk_test",
+    categoryLabel: "테스트 알림",
+    applicantName: "관리자 테스트",
+    applicantPhone: "010-0000-0000",
+    summary: `100투더퓨처 알림톡 연동 테스트 (${now})`,
+    content: `[테스트 알림] 100투더퓨처 알림톡 연동 테스트 (${now})`,
+    data: { testedAt: now },
+  });
 }
 
 async function sendNotification(payload: NotificationPayload) {
@@ -221,10 +530,15 @@ export async function notifyLessonRequestCreated(input: {
     .filter(Boolean)
     .join(" ");
   const budget = budgetText(input);
+  const summaryParts = [
+    input.region,
+    goals ? `목표: ${goals}` : "",
+    preferred ? `선호: ${preferred}` : "",
+    budget ? `예산: ${budget}` : "",
+  ].filter(Boolean);
+  const summary = summaryParts.join(" / ");
   const customerText = `[100 to the Future] 레슨 견적 요청이 접수되었습니다. 요청번호: ${input.id}. 조건에 맞는 프로를 확인해 안내드릴게요.`;
-  const adminText = `[레슨 견적 요청] ${input.customer_name} ${input.customer_phone} / ${input.region}${
-    goals ? ` / 목표: ${goals}` : ""
-  }${preferred ? ` / 선호: ${preferred}` : ""}${budget ? ` / 예산: ${budget}` : ""}`;
+  const adminText = `[레슨 견적 요청] ${input.customer_name} ${input.customer_phone} / ${summary}`;
 
   await Promise.all([
     sendNotification({
@@ -244,17 +558,16 @@ export async function notifyLessonRequestCreated(input: {
       content: `${adminText} / 관리자: ${requestUrl}`,
       data: input,
     }),
-    process.env.ADMIN_NOTIFICATION_PHONE
-      ? sendNotification({
-          eventType: "lesson_request.created",
-          channel: "sms",
-          recipientType: "admin",
-          recipientPhone: process.env.ADMIN_NOTIFICATION_PHONE,
-          title: "새 레슨 견적 요청",
-          content: adminText,
-          data: input,
-        })
-      : Promise.resolve(),
+    notifyAdminAlert({
+      kind: "lesson_request",
+      eventType: "lesson_request.created",
+      categoryLabel: "새 레슨 견적 요청",
+      applicantName: input.customer_name,
+      applicantPhone: input.customer_phone,
+      summary,
+      content: adminText,
+      data: input,
+    }),
   ]);
 }
 
@@ -271,12 +584,19 @@ export async function notifyBookingCreated(input: {
 }) {
   const schedule = bookingScheduleText(input);
   const bookingUrl = `${SITE_URL}/bookings`;
+  const summaryParts = [
+    input.instructor_name || "",
+    schedule,
+    input.region || "",
+    input.goal || "",
+  ].filter(Boolean);
+  const summary = summaryParts.join(" / ");
   const customerText = `[100 to the Future] 예약 요청이 접수되었습니다. 예약번호: ${input.id}${
     schedule ? ` / 희망: ${schedule}` : ""
   }. 조회/취소: ${bookingUrl}`;
   const adminText = `[예약 요청] ${input.student_name} ${input.student_phone}${
-    input.instructor_name ? ` / ${input.instructor_name}` : ""
-  }${schedule ? ` / ${schedule}` : ""}`;
+    summary ? ` / ${summary}` : ""
+  }`;
 
   await Promise.all([
     sendNotification({
@@ -293,20 +613,57 @@ export async function notifyBookingCreated(input: {
       channel: "webhook",
       recipientType: "admin",
       title: "새 예약 요청",
+      content: `${adminText} / 관리자: ${SITE_URL}/admin`,
+      data: input,
+    }),
+    notifyAdminAlert({
+      kind: "booking",
+      eventType: "booking.created",
+      categoryLabel: "새 예약 요청",
+      applicantName: input.student_name,
+      applicantPhone: input.student_phone,
+      summary: summary || "예약 문의 접수",
       content: adminText,
       data: input,
     }),
-    process.env.ADMIN_NOTIFICATION_PHONE
-      ? sendNotification({
-          eventType: "booking.created",
-          channel: "sms",
-          recipientType: "admin",
-          recipientPhone: process.env.ADMIN_NOTIFICATION_PHONE,
-          title: "새 예약 요청",
-          content: adminText,
-          data: input,
-        })
-      : Promise.resolve(),
+  ]);
+}
+
+export async function notifyInstructorApplicationCreated(input: {
+  id: string;
+  display_name: string;
+  phone: string;
+  region: string;
+  career_years: number;
+  specialties: string[];
+}) {
+  const summaryParts = [
+    input.region,
+    input.career_years ? `경력 ${input.career_years}년` : "",
+    input.specialties.length > 0 ? input.specialties.join(", ") : "",
+  ].filter(Boolean);
+  const summary = summaryParts.join(" / ");
+  const adminText = `[프로 입점 신청] ${input.display_name} ${input.phone} / ${summary}`;
+
+  await Promise.all([
+    sendNotification({
+      eventType: "instructor_application.created",
+      channel: "webhook",
+      recipientType: "admin",
+      title: "새 프로 입점 신청",
+      content: `${adminText} / 관리자: ${SITE_URL}/admin`,
+      data: input,
+    }),
+    notifyAdminAlert({
+      kind: "instructor_application",
+      eventType: "instructor_application.created",
+      categoryLabel: "새 프로 입점 신청",
+      applicantName: input.display_name,
+      applicantPhone: input.phone,
+      summary,
+      content: adminText,
+      data: input,
+    }),
   ]);
 }
 
